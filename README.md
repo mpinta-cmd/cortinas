@@ -1,6 +1,6 @@
 # Página de cortinas
 
-Una habitación en 3D pasa del amanecer a la noche mientras se baja por la página. HTML, CSS y JavaScript, sin instalación. Ábrela con un servidor local (`python -m http.server`), no con doble clic, porque usa módulos.
+Una habitación en 3D pasa del amanecer a la noche mientras se baja por la página. HTML, CSS y JavaScript, sin instalación. Ábrela con un servidor local (`py -m http.server 8000` y abre `http://localhost:8000`), no con doble clic, porque usa módulos.
 
 ## Cambiar datos
 

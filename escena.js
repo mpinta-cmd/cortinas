@@ -224,6 +224,13 @@ export function crearEscena(lienzo, op = {}) {
     if (E.oscuro < .97) { pinta(mV, RV); const bl = (a, b, k) => { mB.uniforms.uA.value = a.texture; mB.uniforms.uD.value.set(k / a.width, 0); pinta(mB, b); mB.uniforms.uA.value = b.texture; mB.uniforms.uD.value.set(0, k / a.height); pinta(mB, a); }; bl(RV, RV2, 1.4); mU.uniforms.uA.value = R0.texture; mU.uniforms.uD.value.set(1 / R0.width, 1 / R0.height); pinta(mU, B1); bl(B1, B2, 1.2); mB.uniforms.uA.value = B1.texture; mB.uniforms.uD.value.set(2 / B1.width, 0); pinta(mB, B3); bl(B3, B4, 1.3); bl(B3, B4, 2.2); }
     pinta(mF, null);
   }
+  // Prepara en segundo plano todas las cortinas, para que no haya tirones la primera vez que salen
+  async function preparar() {
+    const gs = Object.values(K).map(k => k.g), vi = gs.map(g => g.visible); gs.forEach(g => g.visible = true); const listo = re.compileAsync(es, cam); gs.forEach((g, i) => g.visible = vi[i]); await listo;
+    const mini = rt({ depthBuffer: true, samples: 4 }); mini.setSize(64, 40);
+    for (const t of TIPOS) { await new Promise(r => requestAnimationFrame(r)); const a = { tipo: E.tipo, p: E.p, op: E.op }; Object.assign(E, { tipo: t, p: .4, op: 1 }); aplicar(0, 0); re.setRenderTarget(mini); re.render(es, cam); Object.assign(E, a); }
+    mini.dispose();
+  }
   const pv = v3(); const enPantalla = (x, y, z) => { pv.set(x, y, z).project(cam); return [(pv.x * .5 + .5) * W, (.5 - pv.y * .5) * H]; };
-  return { E, medir, dibujar, enPantalla, renderer: re, telaA: (c, ya) => { tela.copy(lin(c)); if (ya) telaM.copy(tela); }, maderaA: (c, ya) => { mad.copy(lin(c)); if (ya) madM.copy(mad); }, paredA: (c, ya) => { pared.copy(lin(c)); if (ya) paredM.copy(pared); }, volumen: v => mF.uniforms.uVol.value = v };
+  return { E, medir, dibujar, preparar, enPantalla, renderer: re, telaA: (c, ya) => { tela.copy(lin(c)); if (ya) telaM.copy(tela); }, maderaA: (c, ya) => { mad.copy(lin(c)); if (ya) madM.copy(mad); }, paredA: (c, ya) => { pared.copy(lin(c)); if (ya) paredM.copy(pared); }, volumen: v => mF.uniforms.uVol.value = v };
 }

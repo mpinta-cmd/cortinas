@@ -70,7 +70,7 @@ function estadoEn(y) {
 const RELOJ = [[0, 350], [.25, 480], [.5, 750], [.75, 1030], [.9, 1100], [1, 1200]], horaTxt = h => { let i = 0; while (i < RELOJ.length - 2 && h > RELOJ[i + 1][0]) i++; const [a, b] = RELOJ[i], [c, d] = RELOJ[i + 1], m = Math.round(mez(b, d, lim((h - a) / (c - a))) / 5) * 5, H = Math.floor(m / 60), x = H % 12 || 12; return `${x}:${String(m % 60).padStart(2, '0')} ${H < 12 ? 'a. m.' : 'p. m.'}`; };
 
 function textos(y) {
-  for (const v of vis) { if (!v.acto && v.id !== 'probador') continue; const a = (y - v.t) / vh, b = (y - (v.t + v.h - vh)) / vh; let o = v.primero ? 1 : sua((a + .42) / .36); if (v.fin) o *= 1 - sua(((y - v.t) / (v.h - vh) - v.fin) / .22); else if (v.id !== 'contacto') o *= 1 - sua((b - (v.acto ? .04 : .45)) / .34); if (v.o === o) continue; v.o = o; if (v.acto) { v.txt.forEach(t => { t.style.setProperty('--op', o.toFixed(3)); }); const q = $('.cuadro', v.e); q.style.visibility = o < .01 ? 'hidden' : ''; } else $$('.cota', v.e).forEach(c => c.style.setProperty('--op', o.toFixed(3))); }
+  for (const v of vis) { if (!v.acto && v.id !== 'probador') continue; const a = (y - v.t) / vh, b = (y - (v.t + v.h - vh)) / vh; let o = v.primero ? 1 : sua((a + .42) / .36); if (v.fin) o *= 1 - sua(((y - v.t) / (v.h - vh) - v.fin) / .22); else if (v.id !== 'contacto') o *= 1 - sua((b - (v.acto ? .04 : .45)) / .34); if (v.o === o) continue; v.o = o; if (v.acto) { v.txt.forEach(t => { t.style.setProperty('--op', o.toFixed(3)); }); v.e.classList.toggle('oculto', o < .05); } else $$('.cota', v.e).forEach(c => c.style.setProperty('--op', o.toFixed(3))); }
 }
 function cotas() {
   const v = vis.find(q => q.id === 'probador'); if (!v || v.o < .02) return; const a = S.enPantalla(-1.42, 2.66, .15), b = S.enPantalla(1.42, 2.66, .15), c = S.enPantalla(-1.66, 2.46, .15), d = S.enPantalla(-1.66, .02, .15), dy = suave - v.t + (scrollY - suave);
@@ -99,6 +99,9 @@ addEventListener('scroll', alBajar, { passive: true });
 const irA = h => { const e = $(h); if (!e) return; const t = e.getBoundingClientRect().top + scrollY, ac = e.classList.contains('acto') && h !== '#inicio' ? Math.max(0, e.offsetHeight - vh) * (h === '#contacto' ? 1 : .6) : 0; scrollTo({ top: t + ac, behavior: quieto || Math.abs(t - scrollY) > vh * 5 ? 'auto' : 'smooth' }); };
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); irA(a.getAttribute('href')); if (a.classList.contains('saltar')) $('#tipos button').focus({ preventScroll: true }); });
 
+// Con el teclado se puede llegar a un botón de una sección que aún no se ve: se baja hasta ella
+document.addEventListener('focusin', e => { const a = e.target.closest('.acto'), v = a && vis.find(q => q.e === a); if (v && v.o < .9) irA('#' + a.id); });
+
 /* ---------- Tela de cerca ---------- */
 const nomH = () => $('#o-hilo').textContent = COLORES[telaHilo][0]; muestras($('#m-hilo'), TIPOS.tela.c, telaHilo, k => { telaHilo = k; nomH(); }); nomH();
 
@@ -115,7 +118,7 @@ function elegir(t, c) {
 $('#tipos').onclick = e => { const b = e.target.closest('button'); if (b) elegir(b.dataset.t); };
 $('#tipos').onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = $$('#tipos button'), b = l[(l.indexOf(document.activeElement) + d + l.length) % l.length]; b.focus(); elegir(b.dataset.t); };
 $('#r-abrir').oninput = e => { PR.anim = null; PR.op = 1; PR.p = e.target.value / 100; }; $('#r-hora').oninput = e => { PR.hora = e.target.value / 100; $('#o-hora').textContent = horaTxt(PR.hora); };
-for (const [id, k, m] of [['#ancho', 'w', 600], ['#alto', 'h', 350]]) { const v = e => parseInt(e.target.value.replace(/\D/g, ''), 10); $(id).oninput = e => { const x = v(e); if (x >= 40 && x <= m) { PR[k] = x; pon(); } }; $(id).onblur = e => { PR[k] = lim(v(e) || PR[k], 40, m); e.target.value = PR[k]; pon(); }; }
+for (const [id, k, m] of [['#ancho', 'w', 600], ['#alto', 'h', 350]]) { const v = e => parseInt(e.target.value.replace(/\D/g, ''), 10); $(id).oninput = e => { const x = v(e); if (x >= 40 && x <= m) { PR[k] = x; pon(); } }; $(id).onblur = e => { const x = v(e) || PR[k]; PR[k] = lim(x, 40, m); if (x !== PR[k]) avisar(`Lo ajustamos a ${PR[k]} cm, el ${x > m ? 'máximo' : 'mínimo'}`); e.target.value = PR[k]; pon(); }; }
 $$('[data-n]').forEach(b => b.onclick = () => { PR.n = lim(PR.n + +b.dataset.n, 1, 50); $('#cant').textContent = PR.n; });
 $$('[data-probar]').forEach(b => b.onclick = () => { const t = b.dataset.probar; elegir(t, t === 'tela' ? telaHilo : null); irA('#probador'); });
 { const z = $('#toca'); let a = null; z.addEventListener('pointerdown', e => { a = { x: e.clientX, y: e.clientY, p: PR.p }; PR.anim = null; PR.op = 1; z.setPointerCapture(e.pointerId); });
@@ -143,7 +146,7 @@ $('#items').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) ret
 $('#vaciar').onclick = () => { C = []; pintaC(); $('#cerrar').focus(); }; $('#nota').oninput = $('#ciudad').onchange = actual;
 const carro = $('#carro'), velo = $('#velo-c'); let vuelve = null;
 function abrirC(si, foco = true) { if (si) { vuelve = document.activeElement; carro.hidden = velo.hidden = false; document.body.classList.add('quieto'); $('#cerrar').focus(); } else { carro.hidden = velo.hidden = true; document.body.classList.remove('quieto'); if (foco && vuelve) vuelve.focus({ preventScroll: true }); } }
-$$('[data-carro]').forEach(b => b.onclick = () => abrirC(true)); $('#cerrar').onclick = velo.onclick = () => abrirC(false); $$('[data-cierra]').forEach(a => a.addEventListener('click', () => abrirC(false, false)));
+$$('[data-carro]').forEach(b => b.onclick = () => abrirC(true)); $('#cerrar').onclick = velo.onclick = () => abrirC(false); $$('[data-cierra]').forEach(a => a.addEventListener('click', () => { abrirC(false, false); $('#tipos [aria-checked=true]').focus({ preventScroll: true }); }));
 addEventListener('keydown', e => { if (carro.hidden) return; if (e.key === 'Escape') abrirC(false); if (e.key === 'Tab') { const f = $$('a[href],button,select,textarea', carro).filter(x => x.offsetParent && x.tabIndex >= 0), a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } });
 pintaC();
 
@@ -152,7 +155,7 @@ medirActos(); textos(scrollY); alBajar();
 let an = innerWidth, tr; addEventListener('resize', () => { if (innerWidth === an && angosta.matches) return; an = innerWidth; clearTimeout(tr); tr = setTimeout(() => { medirActos(); textos(scrollY); porMedir = true; }, 120); });
 new ResizeObserver(() => { medirActos(); textos(scrollY); }).observe($('main'));
 try {
-  const { crearEscena } = await import('./escena.js?v=1');
-  S = crearEscena($('#escena'), { lista: () => document.documentElement.classList.add('lista') }); S.telaA(col('lino'), true); tam();
+  const { crearEscena } = await import('./escena.js?v=2');
+  S = crearEscena($('#escena'), { lista: () => document.documentElement.classList.add('lista') }); S.telaA(col('lino'), true); tam(); S.preparar();
   $('#escena').addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); }); requestAnimationFrame(cuadro);
 } catch (e) { console.warn('Sin 3D:', e); document.documentElement.classList.add('sin3d'); for (const v of vis) { const f = { abrir: 'tela', hilo: 'tela', probador: 'tela' }[v.id] || v.id; if (v.id !== 'ideas' && v.id !== 'extras') v.e.style.setProperty('--f', `url(img/fijas/${f}.webp)`); } }
