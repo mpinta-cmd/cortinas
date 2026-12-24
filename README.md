@@ -1,21 +1,23 @@
 # Página de cortinas
 
-Página de una sola pantalla larga, sin instalación: HTML, CSS y JavaScript.
+Una habitación en 3D pasa del amanecer a la noche mientras se baja por la página. HTML, CSS y JavaScript, sin instalación. Ábrela con un servidor local (`python -m http.server`), no con doble clic, porque usa módulos.
 
 ## Cambiar datos
 
-- **Nombre, celular y ciudades:** bloque `NEGOCIO`, al inicio de `script.js`. El nombre también está en el `<title>`, la descripción y los datos de Google (`application/ld+json`) de `index.html`.
-- **Colores y tipos de cortina:** `COLORES` y `TIPOS` en `script.js`; los textos de cada tipo están en `index.html`.
-- **Ideas por espacio:** `IDEAS` en `script.js` y la sección `#ideas` de `index.html`.
-- Al cambiar `styles.css` o `script.js`, sube el número de `?v=` en `index.html`.
+- **Nombre, celular, colores y tipos:** al inicio de `script.js` (`NEGOCIO`, `COLORES`, `TIPOS`, `IDEAS`). El nombre también está en el `<title>`, la descripción y `application/ld+json` de `index.html`.
+- **Textos:** `index.html`.
+- **Movimiento de cámara y hora de cada sección:** `ACTOS` en `script.js`. `p` es qué tan abierta está la cortina (0 a 1) y `hora` el momento del día (0 amanecer, 1 noche).
+- **Luz, telas y habitación:** `escena.js`. No hace falta tocarlo para cambios normales.
+- Al cambiar `styles.css`, `script.js` o `escena.js`, sube su `?v=` en `index.html` (el de `escena.js` también está al final de `script.js`).
 
 ## Imágenes
 
-- `img/seq/` tiene 17 imágenes por cortina, de cerrada (`-0`) a abierta (`-16`). Las que terminan en `-m` marcan la tela y permiten cambiar el color.
-- Son ilustraciones 3D, no trabajos reales. Cuando haya fotos, reemplaza `sala.webp`, `alcoba.webp`, `estudio.webp` y `ventanal.webp` (1200 × 860).
+- `img/sala`, `alcoba`, `estudio` y `ventanal` (1500 × 1000) son ilustraciones 3D. Cuando haya fotos de trabajos reales, reemplázalas con el mismo nombre.
+- `img/fijas/` se usa solo si el equipo no tiene 3D.
+- `vendor/three.min.js` es Three.js (licencia MIT).
 
 ## Pendiente
 
 - Nombre del negocio y logo.
-- Dirección final de la página: `canonical` y `og:url` en `index.html`, y `sitemap.xml`.
-- Confirmar con la propietaria los tipos, colores, extras y si atiende otros municipios.
+- Dirección definitiva: `canonical`, `og:url`, `og:image` y datos de Google en `index.html`, y `sitemap.xml`.
+- Confirmar con la propietaria tipos, colores, extras y si atiende otros municipios.

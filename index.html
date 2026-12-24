@@ -2,210 +2,130 @@
 <html lang="es-CO">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cortinas a medida en Buesaco y Bogotá</title>
-<meta name="claude:search" content="Tienda de cortinas a medida en Buesaco, Nariño, y Bogotá. La persona abre cada cortina arrastrándola, le cambia el color, ve ideas por espacio, pone las medidas de su ventana y envía la lista por WhatsApp. Colores vivos, imágenes en 3D y una cinta métrica que recorre la página.">
-<meta name="description" content="Cortinas de tela, velos, enrollables, romanas, panel japonés y persianas a medida. Ábrelas, cámbiales el color, pon tus medidas y cotiza por WhatsApp. Buesaco, Nariño, y Bogotá.">
-<meta name="theme-color" content="#0f5a47">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cortinas y persianas a medida en Buesaco y Bogotá</title>
+<meta name="claude:search" content="Página de una tienda de cortinas a medida en Buesaco, Nariño, y Bogotá. Una habitación en 3D pasa del amanecer a la noche mientras se baja; muestra seis tipos de cortina, un probador con color, hora y medidas, ideas por espacio y cotización por WhatsApp.">
+<meta name="description" content="Cortinas de tela, velos, enrollables, romanas, panel japonés y persianas a medida. Mira cómo cambia la luz, pon tus medidas y cotiza por WhatsApp. Buesaco y Bogotá.">
+<meta name="theme-color" content="#0b1416">
 <link rel="canonical" href="https://mpinta-cmd.github.io/cortinas/">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_CO"><meta property="og:url" content="https://mpinta-cmd.github.io/cortinas/">
-<meta property="og:title" content="Cortinas a medida en Buesaco y Bogotá">
-<meta property="og:description" content="Ábrelas, cámbiales el color, pon tus medidas y cotiza por WhatsApp.">
+<meta property="og:title" content="Tú decides cuánta luz entra"><meta property="og:description" content="Cortinas y persianas a medida en Buesaco y Bogotá. Pruébalas, pon tus medidas y cotiza por WhatsApp.">
 <meta property="og:image" content="https://mpinta-cmd.github.io/cortinas/img/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/seq/tela-8.webp" as="image">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="preload" href="fonts/ysabeau.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="vendor/three.min.js"><link rel="modulepreload" href="escena.js?v=1">
+<link rel="stylesheet" href="styles.css?v=1">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"HomeGoodsStore","name":"Cortinas a medida","description":"Cortinas de tela, velos, enrollables, romanas, panel japonés, persianas, rieles, instalación y motorizadas.","telephone":"+57 316 869 0409","areaServed":[{"@type":"City","name":"Buesaco"},{"@type":"City","name":"Bogotá"}]}
+{"@context":"https://schema.org","@type":"HomeGoodsStore","name":"Cortinas a medida","url":"https://mpinta-cmd.github.io/cortinas/","description":"Cortinas de tela, velos, enrollables, romanas, panel japonés, persianas, rieles, instalación y motorizadas.","telephone":"+57 316 869 0409","areaServed":[{"@type":"City","name":"Buesaco"},{"@type":"City","name":"Bogotá"}]}
 </script>
-<script>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')</script>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
-  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M12 2l8 3v6.5c0 5-3.4 8.600-8 10.500-4.600-1.900-8-5.500-8-10.500V5z" fill="currentColor"/></symbol>
-  <symbol id="i-bolsa" viewBox="0 0 24 24"><path d="M4 4h16M6 4c0 7-1 11-2 16h6c1-5 1-9 0-16M18 4c0 7 1 11 2 16h-6c-1-5-1-9 0-16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-</defs></svg>
-<a class="saltar" href="#armar">Ir a poner mis medidas</a>
+<a class="saltar" href="#probador">Ir al probador</a>
+<canvas id="escena" aria-hidden="true"></canvas>
+<div class="sombra" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
-  <a class="marca" href="#inicio"><i aria-hidden="true"></i><span data-nombre>Cortinas a medida</span></a>
-  <nav aria-label="Secciones"><a href="#vitrina">Cortinas</a><a href="#ideas">Ideas</a><a href="#extras">Extras</a><a href="#armar">Mis medidas</a><a href="#contacto">Contacto</a></nav>
-  <button class="nav-carro" type="button" data-carro><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolsa"/></svg><span>Mi cotización</span><b data-cuenta>0</b></button>
+  <a class="marca" href="#inicio" data-nombre>Cortinas a medida</a>
+  <nav aria-label="Secciones"><a href="#tela">Cortinas</a><a href="#probador">Probador</a><a href="#ideas">Ideas</a><a href="#contacto">Contacto</a></nav>
+  <button class="b-coti" type="button" data-carro>Cotización <b data-cuenta>0</b></button>
 </header>
+<p class="reloj" id="reloj" aria-hidden="true"></p>
 
 <main>
-<section class="portada" id="inicio" aria-labelledby="t-inicio">
-  <div class="pliegues" aria-hidden="true"></div>
-  <h1 id="t-inicio"><span class="ajusta" data-max=".44">Cortinas</span> <small>hechas a tu medida</small></h1>
-  <canvas class="cinta" data-cinta="atras" aria-hidden="true"></canvas>
-  <div class="producto" id="heroe"><canvas class="ventana" width="720" height="682" role="img" aria-label="Cortina de tela en una ventana. Puedes abrirla arrastrando"></canvas></div>
-  <canvas class="cinta frente" data-cinta="frente" aria-hidden="true"></canvas>
-  <div class="flota" aria-hidden="true">
-    <img src="img/carrete.webp" style="--x:8%;--y:17%;--s:clamp(84px,11vw,170px);--r:-14deg" data-d=".55" alt=""><img src="img/telas.webp" style="--x:93%;--y:45%;--s:clamp(84px,11.5vw,180px);--r:9deg" data-d=".8" alt=""><img src="img/argolla.webp" style="--x:21%;--y:44%;--s:clamp(60px,8vw,124px);--r:12deg" data-d="1.1" alt=""><img src="img/rollo.webp" style="--x:89%;--y:66%;--s:clamp(84px,11.5vw,180px);--r:-8deg" data-d="1.3" alt="">
-  </div>
-  <button class="cordon" id="cordon" type="button" aria-label="Jala para abrir o cerrar la cortina"><img src="img/borla.webp" width="210" height="676" alt=""><span>Jálame</span></button>
-  <div class="entrada">
-    <p class="lugar">Buesaco, Nariño, y Bogotá</p>
-    <p class="sub">Cortinas, persianas y enrollables para tu casa. Ábrelas aquí, cámbiales el color y pide tu cotización por WhatsApp.</p>
-    <div class="btns"><a class="btn" href="#vitrina">Ver las cortinas</a><a class="btn hueco" data-wa target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409"><span class="largo">Escribir por </span>WhatsApp</a></div>
-  </div>
-  <div class="paleta" id="paleta" role="group" aria-label="Color de la cortina"></div>
-</section>
-
-<div class="bandas" aria-hidden="true"><div class="banda metro"><div class="tira" data-tira="1"></div></div><div class="banda texto-b"><div class="tira" data-tira="-1"></div></div></div>
-
-<section class="vitrina" id="vitrina" aria-labelledby="t-vitrina">
-  <h2 class="sr" id="t-vitrina">Tipos de cortina</h2>
-  <div class="escenario" id="escenario">
-    <article class="slide" id="tela" data-tipo="tela" data-tinta="clara">
-      <h3 class="palabra" aria-label="Cortinas de tela"><span class="ajusta" aria-hidden="true">Tela</span></h3>
-      <div class="producto"><canvas class="ventana" width="720" height="682" role="img" aria-label="Cortinas de tela en una ventana"></canvas><span class="arrastra"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M9 4L2 12l7 8M39 4l7 8-7 8M4 12h40"/></svg>Arrastra para abrir</span></div>
-      <div class="ficha">
-        <p class="nombre">Cortinas de tela</p><p>Caen en ondas y visten todo el cuarto. Se corren a los lados con un riel o una barra.</p><div class="medidor" role="img" aria-label="Luz: 2 de 5"><b>Luz</b><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i></div><div class="medidor" role="img" aria-label="Privacidad: 5 de 5"><b>Privacidad</b><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i></div><p class="para">Salas, comedores y habitaciones</p>
-      </div>
-      <div class="compra">
-        <p class="col">Color: <output></output></p><div class="colores" role="group" aria-label="Color de cortinas de tela"></div>
-        <button class="btn" type="button" data-armar="tela">Poner mis medidas</button>
-        <a class="ya" data-ya="tela" target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409"><span class="largo">Preguntar por </span>WhatsApp</a>
-      </div>
-    </article>
-    <article class="slide" id="velo" data-tipo="velo" data-tinta="oscura">
-      <h3 class="palabra" aria-label="Velos"><span class="ajusta" aria-hidden="true">Velo</span></h3>
-      <div class="producto"><canvas class="ventana" width="720" height="682" role="img" aria-label="Velos en una ventana"></canvas><span class="arrastra"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M9 4L2 12l7 8M39 4l7 8-7 8M4 12h40"/></svg>Arrastra para abrir</span></div>
-      <div class="ficha">
-        <p class="nombre">Velos</p><p>Livianos y translúcidos: suavizan el sol y dan privacidad de día. De noche, con luz adentro, combínalos con otra cortina.</p><div class="medidor" role="img" aria-label="Luz: 4 de 5"><b>Luz</b><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i></div><div class="medidor" role="img" aria-label="Privacidad: 2 de 5"><b>Privacidad</b><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i></div><p class="para">Salas y ventanas con buena vista</p>
-      </div>
-      <div class="compra">
-        <p class="col">Color: <output></output></p><div class="colores" role="group" aria-label="Color de velos"></div>
-        <button class="btn" type="button" data-armar="velo">Poner mis medidas</button>
-        <a class="ya" data-ya="velo" target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409"><span class="largo">Preguntar por </span>WhatsApp</a>
-      </div>
-    </article>
-    <article class="slide" id="enrollable" data-tipo="enrollable" data-tinta="oscura">
-      <h3 class="palabra" aria-label="Enrollables"><span class="ajusta" aria-hidden="true">Enrollable</span></h3>
-      <div class="producto"><canvas class="ventana" width="720" height="682" role="img" aria-label="Enrollables en una ventana"></canvas><span class="arrastra"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M9 4L2 12l7 8M39 4l7 8-7 8M4 12h40"/></svg>Arrastra para abrir</span></div>
-      <div class="ficha">
-        <p class="nombre">Enrollables</p><p>Suben y se guardan en un tubo. Pídelas en blackout para oscurecer o en sunscreen para bajar el resplandor.</p><div class="medidor" role="img" aria-label="Luz: 2 de 5"><b>Luz</b><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i></div><div class="medidor" role="img" aria-label="Privacidad: 4 de 5"><b>Privacidad</b><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i></div><p class="para">Habitaciones, estudios y cocinas</p>
-      </div>
-      <div class="compra">
-        <p class="col">Color: <output></output></p><div class="colores" role="group" aria-label="Color de enrollables"></div>
-        <button class="btn" type="button" data-armar="enrollable">Poner mis medidas</button>
-        <a class="ya" data-ya="enrollable" target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409"><span class="largo">Preguntar por </span>WhatsApp</a>
-      </div>
-    </article>
-    <article class="slide" id="romana" data-tipo="romana" data-tinta="clara">
-      <h3 class="palabra" aria-label="Romanas"><span class="ajusta" aria-hidden="true">Romana</span></h3>
-      <div class="producto"><canvas class="ventana" width="720" height="682" role="img" aria-label="Romanas en una ventana"></canvas><span class="arrastra"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M9 4L2 12l7 8M39 4l7 8-7 8M4 12h40"/></svg>Arrastra para abrir</span></div>
-      <div class="ficha">
-        <p class="nombre">Romanas</p><p>Se recogen en pliegues parejos, uno sobre otro. Tienen la calidez de una tela y ocupan poco.</p><div class="medidor" role="img" aria-label="Luz: 2 de 5"><b>Luz</b><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i></div><div class="medidor" role="img" aria-label="Privacidad: 4 de 5"><b>Privacidad</b><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i></div><p class="para">Comedores, cocinas y habitaciones</p>
-      </div>
-      <div class="compra">
-        <p class="col">Color: <output></output></p><div class="colores" role="group" aria-label="Color de romanas"></div>
-        <button class="btn" type="button" data-armar="romana">Poner mis medidas</button>
-        <a class="ya" data-ya="romana" target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409"><span class="largo">Preguntar por </span>WhatsApp</a>
-      </div>
-    </article>
-    <article class="slide" id="panel" data-tipo="panel" data-tinta="clara">
-      <h3 class="palabra" aria-label="Panel japonés"><span class="ajusta" aria-hidden="true">Panel</span></h3>
-      <div class="producto"><canvas class="ventana" width="720" height="682" role="img" aria-label="Panel japonés en una ventana"></canvas><span class="arrastra"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M9 4L2 12l7 8M39 4l7 8-7 8M4 12h40"/></svg>Arrastra para abrir</span></div>
-      <div class="ficha">
-        <p class="nombre">Panel japonés</p><p>Paños lisos que corren por un riel y se esconden uno detrás de otro.</p><div class="medidor" role="img" aria-label="Luz: 3 de 5"><b>Luz</b><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i></div><div class="medidor" role="img" aria-label="Privacidad: 4 de 5"><b>Privacidad</b><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i></div><p class="para">Ventanales y puertas corredizas</p>
-      </div>
-      <div class="compra">
-        <p class="col">Color: <output></output></p><div class="colores" role="group" aria-label="Color de panel japonés"></div>
-        <button class="btn" type="button" data-armar="panel">Poner mis medidas</button>
-        <a class="ya" data-ya="panel" target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409"><span class="largo">Preguntar por </span>WhatsApp</a>
-      </div>
-    </article>
-    <article class="slide" id="persiana" data-tipo="persiana" data-tinta="clara">
-      <h3 class="palabra" aria-label="Persianas"><span class="ajusta" aria-hidden="true">Persiana</span></h3>
-      <div class="producto"><canvas class="ventana" width="720" height="682" role="img" aria-label="Persianas en una ventana"></canvas><span class="arrastra"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M9 4L2 12l7 8M39 4l7 8-7 8M4 12h40"/></svg>Arrastra para abrir</span></div>
-      <div class="ficha">
-        <p class="nombre">Persianas</p><p>Giras las láminas y decides cuánta luz entra, sin tener que subirla.</p><div class="medidor" role="img" aria-label="Luz: 3 de 5"><b>Luz</b><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg></i></div><div class="medidor" role="img" aria-label="Privacidad: 4 de 5"><b>Privacidad</b><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class="on"><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i><i class=""><svg viewBox="0 0 24 24"><use href="#i-luna"/></svg></i></div><p class="para">Estudios, oficinas y cocinas</p>
-      </div>
-      <div class="compra">
-        <p class="col">Color: <output></output></p><div class="colores" role="group" aria-label="Color de persianas"></div>
-        <button class="btn" type="button" data-armar="persiana">Poner mis medidas</button>
-        <a class="ya" data-ya="persiana" target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409"><span class="largo">Preguntar por </span>WhatsApp</a>
-      </div>
-    </article>
-    <div class="puntos" id="puntos" role="group" aria-label="Ir a un tipo de cortina"><button type="button" data-ir="0">Tela</button><button type="button" data-ir="1">Velo</button><button type="button" data-ir="2">Enrollable</button><button type="button" data-ir="3">Romana</button><button type="button" data-ir="4">Panel</button><button type="button" data-ir="5">Persiana</button></div>
+<section class="acto" id="inicio" style="--h:170">
+  <div class="cuadro">
+    <div class="txt">
+      <h1>Tú decides cuánta luz entra</h1>
+      <p>Cortinas y persianas a medida en Buesaco, Nariño, y en Bogotá.</p>
+      <div class="btns"><a class="btn" href="#probador">Probar en mi ventana</a><a class="btn linea" data-wa target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409">Escribir por WhatsApp</a></div>
+    </div>
+    <p class="baja" aria-hidden="true">Baja para abrirla</p>
   </div>
 </section>
 
-<section class="ideas" id="ideas" aria-labelledby="t-ideas">
-  <header><h2 id="t-ideas" class="grande">Ideas por espacio</h2><p>Combinaciones que funcionan. Agrega una y luego le pones tus medidas.</p></header>
-  <div class="pila">
-      <article class="idea" style="--i:0;--cc:#f1b53f;--ct:#23312c">
-        <div class="foto"><img src="img/sala.webp" width="1200" height="860" loading="lazy" alt="Sala con mucha luz: tela y velo juntos"></div>
-        <div class="texto"><p class="combo">Tela y velo juntos</p><h3>Sala con mucha luz</h3><p>El velo filtra el sol durante el día. La tela se cierra de noche.</p><ul><li>Cortinas de tela a los lados</li><li>Velo detrás</li><li>Barra o riel doble</li></ul>
-        <button class="btn" type="button" data-idea="0">Agregar esta idea</button></div>
-      </article>
-      <article class="idea" style="--i:1;--cc:#31508f;--ct:#ffffff">
-        <div class="foto"><img src="img/alcoba.webp" width="1200" height="860" loading="lazy" alt="Habitación para dormir bien: tela gruesa y velo"></div>
-        <div class="texto"><p class="combo">Tela gruesa y velo</p><h3>Habitación para dormir bien</h3><p>Oscurece cuando quieres descansar y deja pasar luz suave en la mañana.</p><ul><li>Cortinas de tela, con opción blackout</li><li>Velo detrás</li><li>Barra o riel doble</li></ul>
-        <button class="btn" type="button" data-idea="1">Agregar esta idea</button></div>
-      </article>
-      <article class="idea" style="--i:2;--cc:#0f5a47;--ct:#ffffff">
-        <div class="foto"><img src="img/estudio.webp" width="1200" height="860" loading="lazy" alt="Estudio sin reflejos: persiana"></div>
-        <div class="texto"><p class="combo">Persiana</p><h3>Estudio sin reflejos</h3><p>Inclinas las láminas y quitas el reflejo de la pantalla sin quedarte a oscuras.</p><ul><li>Persiana a la medida</li><li>Láminas que giran</li></ul>
-        <button class="btn" type="button" data-idea="2">Agregar esta idea</button></div>
-      </article>
-      <article class="idea" style="--i:3;--cc:#d9583a;--ct:#23130d">
-        <div class="foto"><img src="img/ventanal.webp" width="1200" height="860" loading="lazy" alt="Comedor con ventanal: panel japonés"></div>
-        <div class="texto"><p class="combo">Panel japonés</p><h3>Comedor con ventanal</h3><p>Cubre ventanas anchas o puertas corredizas y puedes mezclar colores.</p><ul><li>Paños en los colores que elijas</li><li>Riel de varias vías</li></ul>
-        <button class="btn" type="button" data-idea="3">Agregar esta idea</button></div>
-      </article></div>
+<section class="acto" id="abrir" style="--h:260" data-fin=".45">
+  <div class="cuadro"><div class="txt"><h2>Ábrela y empieza el día</h2><p>Cada cortina se hace con las medidas de tu ventana.</p></div></div>
 </section>
 
-<section class="extras" id="extras" aria-labelledby="t-extras">
-  <div class="fijo"><div class="fondo" aria-hidden="true">Completa</div>
-    <header><h2 id="t-extras" class="grande">Completa tu cortina</h2></header>
-    <div class="carril" id="carril"><div class="tw"><article class="extra" style="--r:-2.4deg"><div class="arte" style="--c:#f6dfae"><img src="img/argolla.webp" width="420" height="420" loading="lazy" alt=""></div><h3>Rieles y barras</h3><p>Para techo o pared, sencillos o dobles.</p><button type="button" class="mas" data-extra="Riel o barra">Agregar</button></article></div><div class="tw"><article class="extra" style="--r:1.8deg"><div class="arte" style="--c:#bfe0d3"><img src="img/rollo.webp" width="420" height="420" loading="lazy" alt=""></div><h3>Tela blackout</h3><p>Bloquea la luz para dormir o ver películas.</p><button type="button" class="mas" data-extra="Tela blackout">Agregar</button></article></div><div class="tw"><article class="extra" style="--r:-1.4deg"><div class="arte" style="--c:#d5dff5"><img src="img/telas.webp" width="420" height="420" loading="lazy" alt=""></div><h3>Tela sunscreen</h3><p>Baja el resplandor y deja ver hacia afuera.</p><button type="button" class="mas" data-extra="Tela sunscreen">Agregar</button></article></div><div class="tw"><article class="extra" style="--r:2.6deg"><div class="arte" style="--c:#f8c9b8"><img src="img/cinta.webp" width="420" height="420" loading="lazy" alt=""></div><h3>Instalación</h3><p>Pide que te la dejen puesta.</p><button type="button" class="mas" data-extra="Instalación">Agregar</button></article></div><div class="tw"><article class="extra" style="--r:-2deg"><div class="arte" style="--c:#e5d3ee"><img src="img/control.webp" width="420" height="420" loading="lazy" alt=""></div><h3>Motorizadas</h3><p>Suben y bajan con un control.</p><button type="button" class="mas" data-extra="Motorizada">Agregar</button></article></div><div class="fin"><p>¿Ya mediste tu ventana?</p><a class="btn" href="#armar">Poner mis medidas</a></div></div>
-  </div>
+<section class="acto" id="hilo" style="--h:210">
+  <div class="cuadro"><div class="txt"><h2>Mírala de cerca</h2><p>El color de la tela cambia la luz de todo el cuarto. Toca una muestra.</p><div class="muestras" id="m-hilo" role="group" aria-label="Color de la tela"></div><p class="color-n"><output id="o-hilo"></output></p></div></div>
 </section>
 
-<section class="armar" id="armar" aria-labelledby="t-armar">
-  <div class="muestra">
-    <div class="regla ancho-r" aria-hidden="true"><output id="r-ancho"></output></div><div class="regla alto-r" aria-hidden="true"><output id="r-alto"></output></div>
-    <div class="marco" id="marco"><canvas class="ventana" id="v-armar" width="720" height="682" role="img" aria-label="Tu cortina con las medidas que elijas"></canvas></div>
-    
-  </div>
-  <form class="panel-f" id="f-armar">
-    <h2 id="t-armar" class="grande">Tu ventana</h2>
-    <fieldset><legend>Cortina</legend><div class="chips" id="chips" role="radiogroup" aria-label="Tipo de cortina"><button type="button" class="chip" role="radio" aria-checked="true" data-t="tela">Cortinas de tela</button><button type="button" class="chip" role="radio" aria-checked="false" data-t="velo">Velos</button><button type="button" class="chip" role="radio" aria-checked="false" data-t="enrollable">Enrollables</button><button type="button" class="chip" role="radio" aria-checked="false" data-t="romana">Romanas</button><button type="button" class="chip" role="radio" aria-checked="false" data-t="panel">Panel japonés</button><button type="button" class="chip" role="radio" aria-checked="false" data-t="persiana">Persianas</button></div></fieldset>
-    <fieldset><legend>Color: <output id="o-color"></output></legend><div class="colores" id="c-armar" role="group" aria-label="Color"></div></fieldset>
-    <div class="medidas"><label for="ancho">Ancho <span><input id="ancho-n" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Ancho en centímetros"> cm</span></label><input type="range" id="ancho" min="40" max="500" step="5"><label for="alto">Alto <span><input id="alto-n" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Alto en centímetros"> cm</span></label><input type="range" id="alto" min="40" max="320" step="5"></div>
-    <div class="dos"><label>Espacio<select id="espacio"><option>Sala</option><option>Comedor</option><option>Habitación</option><option>Estudio</option><option>Cocina</option><option>Oficina o local</option><option>Otro</option></select></label><label>Cuántas iguales<span class="pasos"><button type="button" data-n="-1" aria-label="Una menos">−</button><output id="cant">1</output><button type="button" data-n="1" aria-label="Una más">+</button></span></label></div>
+<section class="acto tipo" id="tela" style="--h:175">
+  <div class="cuadro"><div class="txt"><h2>Cortinas de tela</h2><p>Caen en ondas y visten todo el cuarto. Se corren a los lados con un riel o una barra.</p><div class="medidas"><div role="img" aria-label="Luz: 2 de 5"><span>Luz</span><i style="--v:2"></i></div><div role="img" aria-label="Privacidad: 5 de 5"><span>Privacidad</span><i style="--v:5"></i></div></div><button class="btn linea" type="button" data-probar="tela">Probar en mi ventana</button></div></div>
+</section>
+<section class="acto tipo" id="velo" style="--h:175">
+  <div class="cuadro"><div class="txt"><h2>Velos</h2><p>Suavizan el sol y dan privacidad de día. De noche, con luz adentro, combínalos con otra cortina.</p><div class="medidas"><div role="img" aria-label="Luz: 4 de 5"><span>Luz</span><i style="--v:4"></i></div><div role="img" aria-label="Privacidad: 2 de 5"><span>Privacidad</span><i style="--v:2"></i></div></div><button class="btn linea" type="button" data-probar="velo">Probar en mi ventana</button></div></div>
+</section>
+<section class="acto tipo" id="enrollable" style="--h:175">
+  <div class="cuadro"><div class="txt"><h2>Enrollables</h2><p>Suben y se guardan en un tubo. Pídelas en blackout para oscurecer o en sunscreen para bajar el resplandor.</p><div class="medidas"><div role="img" aria-label="Luz: 2 de 5"><span>Luz</span><i style="--v:2"></i></div><div role="img" aria-label="Privacidad: 4 de 5"><span>Privacidad</span><i style="--v:4"></i></div></div><button class="btn linea" type="button" data-probar="enrollable">Probar en mi ventana</button></div></div>
+</section>
+<section class="acto tipo" id="romana" style="--h:175">
+  <div class="cuadro"><div class="txt"><h2>Romanas</h2><p>Se recogen en pliegues parejos, uno sobre otro. Ocupan poco y se sienten como tela.</p><div class="medidas"><div role="img" aria-label="Luz: 2 de 5"><span>Luz</span><i style="--v:2"></i></div><div role="img" aria-label="Privacidad: 4 de 5"><span>Privacidad</span><i style="--v:4"></i></div></div><button class="btn linea" type="button" data-probar="romana">Probar en mi ventana</button></div></div>
+</section>
+<section class="acto tipo" id="panel" style="--h:175">
+  <div class="cuadro"><div class="txt"><h2>Panel japonés</h2><p>Paños lisos que corren por un riel y se esconden uno detrás de otro. Van bien en ventanales.</p><div class="medidas"><div role="img" aria-label="Luz: 3 de 5"><span>Luz</span><i style="--v:3"></i></div><div role="img" aria-label="Privacidad: 4 de 5"><span>Privacidad</span><i style="--v:4"></i></div></div><button class="btn linea" type="button" data-probar="panel">Probar en mi ventana</button></div></div>
+</section>
+<section class="acto tipo" id="persiana" style="--h:175">
+  <div class="cuadro"><div class="txt"><h2>Persianas</h2><p>Giras las láminas y decides cuánta luz entra, sin tener que subirla.</p><div class="medidas"><div role="img" aria-label="Luz: 3 de 5"><span>Luz</span><i style="--v:3"></i></div><div role="img" aria-label="Privacidad: 4 de 5"><span>Privacidad</span><i style="--v:4"></i></div></div><button class="btn linea" type="button" data-probar="persiana">Probar en mi ventana</button></div></div>
+</section>
+
+<section class="probador" id="probador" aria-labelledby="t-probador">
+  <div class="toca" id="toca"></div>
+  <div class="cota ancho" id="c-ancho" aria-hidden="true"><output></output></div><div class="cota alto" id="c-alto" aria-hidden="true"><output></output></div>
+  <form class="panel" id="f-panel">
+    <h2 id="t-probador">Pruébala en tu ventana</h2>
+    <div class="tipos" id="tipos" role="radiogroup" aria-label="Tipo de cortina"></div>
+    <div class="fila"><span class="et">Color <output id="o-color"></output></span><div class="muestras" id="m-panel" role="group" aria-label="Color"></div></div>
+    <div class="doble"><label>Abrir<input type="range" id="r-abrir" min="0" max="100" value="45"></label><label><span>Hora <output id="o-hora"></output></span><input type="range" id="r-hora" min="0" max="100" value="30"></label></div>
+    <div class="cuatro">
+      <label>Ancho, cm<input id="ancho" inputmode="numeric" maxlength="3" autocomplete="off" value="180"></label>
+      <label>Alto, cm<input id="alto" inputmode="numeric" maxlength="3" autocomplete="off" value="200"></label>
+      <label>Espacio<select id="espacio"><option>Sala</option><option>Comedor</option><option>Habitación</option><option>Estudio</option><option>Cocina</option><option>Oficina o local</option><option>Otro</option></select></label>
+      <div class="cuantas"><span class="et" id="et-n">Cuántas</span><span class="pasos" role="group" aria-labelledby="et-n"><button type="button" data-n="-1" aria-label="Una menos">−</button><output id="cant">1</output><button type="button" data-n="1" aria-label="Una más">+</button></span></div>
+    </div>
     <button class="btn" type="submit">Agregar a mi cotización</button>
-    <details><summary>¿Cómo mido bien?</summary><ol><li><b>Dentro del marco:</b> mide el ancho arriba, en el centro y abajo, y usa la medida más corta.</li><li><b>Por fuera del marco:</b> suma de 10 a 20 cm por cada lado para que no se cuele la luz.</li><li><b>El alto</b> va desde el riel hasta donde quieres que llegue. Si llega al piso, déjala a 1 cm.</li><li>¿Sin metro? Agrega una medida aproximada y manda una foto por WhatsApp.</li></ol></details>
+    <details><summary>Cómo medir</summary><ol><li><b>Dentro del marco:</b> mide el ancho arriba, en el centro y abajo, y usa la medida más corta.</li><li><b>Por fuera del marco:</b> suma de 10 a 20 cm a cada lado para que no se cuele la luz.</li><li><b>El alto</b> va desde el riel hasta donde quieres que llegue. Si llega al piso, déjala a 1 cm.</li><li>Sin metro, pon una medida aproximada y manda una foto por WhatsApp.</li></ol></details>
   </form>
 </section>
 
-<section class="final" id="contacto" aria-labelledby="t-final">
-  <canvas class="cinta" data-cinta="final" aria-hidden="true"></canvas>
-  <h2 id="t-final"><span class="ajusta">¿Vestimos</span> <span class="ajusta">tu ventana?</span></h2>
-  <div class="btns"><button class="btn" type="button" data-carro>Ver mi cotización</button><a class="btn hueco" data-wa target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409">Escribir por WhatsApp</a></div>
-  <div class="datos"><div><h3>WhatsApp</h3><p><a data-wa target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409" data-tel>316 869 0409</a></p></div><div><h3>Dónde</h3><p>Buesaco, Nariño<br>Bogotá</p></div></div>
-  <footer><span data-nombre>Cortinas a medida</span><span>Las imágenes son ilustraciones de cada tipo de cortina.</span></footer>
+<section class="ideas" id="ideas" aria-labelledby="t-ideas">
+  <h2 id="t-ideas">Ideas por espacio</h2>
+  
+  <article><figure><img src="img/sala.webp" width="1500" height="1000" loading="lazy" alt="Sala con mucha luz: tela y velo, con riel doble"></figure><div><h3>Sala con mucha luz</h3><p>El velo filtra el sol durante el día. La tela se cierra de noche.</p><p class="lleva">Tela y velo, con riel doble</p><button class="mas" type="button" data-idea="0">Agregar esta idea</button></div></article>
+  <article><figure><img src="img/alcoba.webp" width="1500" height="1000" loading="lazy" alt="Habitación para dormir bien: tela gruesa, con opción blackout, y velo"></figure><div><h3>Habitación para dormir bien</h3><p>Oscurece cuando quieres descansar y deja pasar luz suave en la mañana.</p><p class="lleva">Tela gruesa, con opción blackout, y velo</p><button class="mas" type="button" data-idea="1">Agregar esta idea</button></div></article>
+  <article><figure><img src="img/estudio.webp" width="1500" height="1000" loading="lazy" alt="Estudio sin reflejos: persiana a la medida"></figure><div><h3>Estudio sin reflejos</h3><p>Inclinas las láminas y quitas el reflejo de la pantalla sin quedarte a oscuras.</p><p class="lleva">Persiana a la medida</p><button class="mas" type="button" data-idea="2">Agregar esta idea</button></div></article>
+  <article><figure><img src="img/ventanal.webp" width="1500" height="1000" loading="lazy" alt="Comedor con ventanal: panel japonés, con riel de varias vías"></figure><div><h3>Comedor con ventanal</h3><p>Cubre ventanas anchas o puertas corredizas y puedes mezclar colores.</p><p class="lleva">Panel japonés, con riel de varias vías</p><button class="mas" type="button" data-idea="3">Agregar esta idea</button></div></article>
+</section>
+
+<section class="extras" id="extras" aria-labelledby="t-extras">
+  <h2 id="t-extras">Completa tu cortina</h2>
+  <ul><li><h3>Rieles y barras</h3><p>Para techo o pared, sencillos o dobles.</p><button class="mas" type="button" data-extra="Riel o barra" aria-label="Agregar rieles y barras">Agregar</button></li><li><h3>Tela blackout</h3><p>Bloquea la luz para dormir o ver películas.</p><button class="mas" type="button" data-extra="Tela blackout" aria-label="Agregar tela blackout">Agregar</button></li><li><h3>Tela sunscreen</h3><p>Baja el resplandor y deja ver hacia afuera.</p><button class="mas" type="button" data-extra="Tela sunscreen" aria-label="Agregar tela sunscreen">Agregar</button></li><li><h3>Instalación</h3><p>Pide que te la dejen puesta.</p><button class="mas" type="button" data-extra="Instalación" aria-label="Agregar instalación">Agregar</button></li><li><h3>Motorizadas</h3><p>Suben y bajan con un control.</p><button class="mas" type="button" data-extra="Motorizada" aria-label="Agregar motorizadas">Agregar</button></li></ul>
+</section>
+
+<section class="acto fin" id="contacto" style="--h:170">
+  <div class="cuadro">
+    <div class="txt">
+      <h2>¿Vestimos tu ventana?</h2>
+      <p>Envía tu cotización o cuéntanos qué necesitas.</p>
+      <div class="btns"><button class="btn" type="button" data-carro>Ver mi cotización</button><a class="btn linea" data-wa target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409">Escribir por WhatsApp</a></div>
+      <dl><div><dt>WhatsApp</dt><dd><a data-wa data-tel target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409">316 869 0409</a></dd></div><div><dt>Dónde</dt><dd>Buesaco, Nariño, y Bogotá</dd></div></dl>
+    </div>
+    <footer>Las imágenes son ilustraciones 3D de cada tipo de cortina.</footer>
+  </div>
 </section>
 </main>
 
-<button class="flotante" type="button" data-carro><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolsa"/></svg><span>Mi cotización</span><b data-cuenta>0</b></button>
 <div class="velo-c" id="velo-c" hidden></div>
 <aside class="carro" id="carro" role="dialog" aria-modal="true" aria-labelledby="t-carro" hidden>
-  <header><h2 id="t-carro">Mi cotización</h2><button type="button" id="cerrar" aria-label="Cerrar">×</button></header>
-  <div class="cuerpo"><ul id="items"></ul><div class="vacio" id="vacio"><img src="img/telas.webp" width="420" height="420" alt="" loading="lazy"><p>Aún no has agregado nada.</p><a class="btn" href="#armar" data-cierra>Poner mis medidas</a></div>
-  <label class="nota" for="nota">Nota <small>(opcional)</small><textarea id="nota" rows="2" placeholder="Ej.: tu nombre, barrio o una duda"></textarea></label>
-  <label class="nota" for="ciudad">¿Dónde es?<select id="ciudad"><option>Buesaco</option><option>Bogotá</option><option>Otro lugar</option></select></label></div>
-  <div class="pie"><p>El precio se confirma por WhatsApp.</p><a class="btn wa" id="enviar" target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409">Enviar por WhatsApp</a><button type="button" class="vaciar" id="vaciar">Vaciar</button></div>
+  <header><h2 id="t-carro">Mi cotización</h2><button class="cerrar" id="cerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="cuerpo"><p id="vacio">Todavía no has agregado cortinas. <a href="#probador" data-cierra>Pon las medidas de tu ventana</a> y agrégala aquí.</p><ul id="items"></ul>
+    <label class="nota" hidden>Nota <small>(opcional)</small><textarea id="nota" rows="2" maxlength="300"></textarea></label><label class="nota" hidden>¿Dónde es?<select id="ciudad"><option>Buesaco</option><option>Bogotá</option><option>Otro municipio</option></select></label></div>
+  <footer><p>El precio se confirma por WhatsApp.</p><a class="btn" id="enviar" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a><button class="vaciar" id="vaciar" type="button" hidden>Vaciar</button></footer>
 </aside>
-<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
-<noscript><p class="sin-js">Activa JavaScript para abrir las cortinas y armar tu cotización, o escribe por WhatsApp al 316 869 0409.</p></noscript>
-<script src="vendor/gsap.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="vendor/lenis.min.js"></script>
-<script src="script.js?v=4"></script>
+<p class="aviso" id="aviso" role="status"></p>
+<script type="module" src="script.js?v=1"></script>
 </body>
 </html>
