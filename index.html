@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cortinas y persianas a medida en Buesaco y Bogotá</title>
-<meta name="claude:search" content="Página de una tienda de cortinas a medida en Buesaco, Nariño, y Bogotá. Una habitación en 3D pasa del amanecer a la noche mientras se baja; muestra seis tipos de cortina, un probador con color, hora y medidas, ideas por espacio y cotización por WhatsApp.">
+<meta name="claude:search" content="Página de una tienda de cortinas a medida en Buesaco, Nariño, y Bogotá. Una habitación en 3D pasa del amanecer a la noche mientras se baja; muestra seis tipos de cortina, un diseñador de ventana con color de pared, marco, cortinas, hora y medidas, ideas por espacio y cotización por WhatsApp.">
 <meta name="description" content="Cortinas de tela, velos, enrollables, romanas, panel japonés y persianas a medida en Buesaco y Bogotá. Mira cómo cambia la luz y cotiza por WhatsApp.">
 <meta name="theme-color" content="#0b1416">
 <link rel="canonical" href="https://mpinta-cmd.github.io/cortinas/">
@@ -14,21 +14,21 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/ysabeau.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="vendor/three.min.js"><link rel="modulepreload" href="escena.js?v=2">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="modulepreload" href="vendor/three.min.js?v=2"><link rel="modulepreload" href="escena.js?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"HomeGoodsStore","name":"Cortinas a medida","url":"https://mpinta-cmd.github.io/cortinas/","description":"Cortinas de tela, velos, enrollables, romanas, panel japonés, persianas, rieles, instalación y motorizadas.","telephone":"+57 316 869 0409","areaServed":[{"@type":"City","name":"Buesaco"},{"@type":"City","name":"Bogotá"}]}
 </script>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<a class="saltar" href="#probador">Ir al probador</a>
+<a class="saltar" href="#probador">Ir a diseñar mi ventana</a>
 <canvas id="escena" aria-hidden="true"></canvas>
 <div class="sombra" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
   <a class="marca" href="#inicio" data-nombre>Cortinas a medida</a>
-  <nav aria-label="Secciones"><a href="#tela">Cortinas</a><a href="#probador">Probador</a><a href="#ideas">Ideas</a><a href="#contacto">Contacto</a></nav>
+  <nav aria-label="Secciones"><a href="#tela">Cortinas</a><a href="#probador">Diseñar</a><a href="#ideas">Ideas</a><a href="#contacto">Contacto</a></nav>
   <button class="b-coti" type="button" data-carro>Cotización <b data-cuenta>0</b></button>
 </header>
 <p class="reloj" id="reloj" aria-hidden="true"></p>
@@ -39,7 +39,7 @@
     <div class="txt">
       <h1>Tú decides cuánta luz entra</h1>
       <p>Cortinas y persianas a medida en Buesaco, Nariño, y en Bogotá.</p>
-      <div class="btns"><a class="btn" href="#probador">Probar en mi ventana</a><a class="btn linea" data-wa target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409">Escribir por WhatsApp</a></div>
+      <div class="btns"><a class="btn" href="#probador">Diseñar mi ventana</a><a class="btn linea" data-wa target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?phone=573168690409">Escribir por WhatsApp</a></div>
     </div>
     <p class="baja" aria-hidden="true">Baja para abrirla</p>
   </div>
@@ -76,10 +76,22 @@
   <div class="toca" id="toca"></div>
   <div class="cota ancho" id="c-ancho" aria-hidden="true"><output></output></div><div class="cota alto" id="c-alto" aria-hidden="true"><output></output></div>
   <form class="panel" id="f-panel">
-    <h2 id="t-probador">Pruébala en tu ventana</h2>
-    <div class="tipos" id="tipos" role="radiogroup" aria-label="Tipo de cortina"></div>
-    <div class="fila"><span class="et">Color <output id="o-color"></output></span><div class="muestras" id="m-panel" role="group" aria-label="Color"></div></div>
-    <div class="doble"><label>Abrir<input type="range" id="r-abrir" min="0" max="100" value="45"></label><label><span>Hora <output id="o-hora"></output></span><input type="range" id="r-hora" min="0" max="100" value="30"></label></div>
+    <h2 id="t-probador">Diseña tu ventana</h2>
+    <div class="pestanas" id="pestanas" role="tablist" aria-label="Partes del diseño"><button type="button" role="tab" id="t-combos" aria-controls="p-combos" aria-selected="true" tabindex="0">Combinaciones</button><button type="button" role="tab" id="t-ventana" aria-controls="p-ventana" aria-selected="false" tabindex="-1">Ventana</button><button type="button" role="tab" id="t-cortina" aria-controls="p-cortina" aria-selected="false" tabindex="-1">Cortina</button><button type="button" role="tab" id="t-medidas" aria-controls="p-medidas" aria-selected="false" tabindex="-1">Medidas</button></div>
+    <div class="hoja" id="p-combos" role="tabpanel" aria-labelledby="t-combos"><div class="combos" id="combos" role="radiogroup" aria-label="Combinaciones listas"></div></div>
+    <div class="hoja" id="p-ventana" role="tabpanel" aria-labelledby="t-ventana" hidden>
+      <div class="fila"><span class="et">Pared <output id="o-pared"></output></span><div class="muestras paredes" id="m-pared" aria-label="Color de la pared"><label class="muestra lisa otro" id="otro"><input type="color" value="#9fb0a8" aria-label="Otro color de pared"></label></div></div>
+      <div class="fila"><span class="et">Ventana <output id="o-ventana"></output></span><div class="modelos" id="modelos" role="radiogroup" aria-label="Modelo de ventana"></div></div>
+      <div class="fila"><span class="et">Marco <output id="o-marco"></output></span><div class="muestras" id="m-marco" aria-label="Color del marco"></div></div>
+      <p class="ayuda">La ventana y la pintura son para ver cómo queda. Cotizamos la cortina.</p>
+    </div>
+    <div class="hoja" id="p-cortina" role="tabpanel" aria-labelledby="t-cortina" hidden>
+      <div class="tipos" id="tipos" role="radiogroup" aria-label="Tipo de cortina"></div>
+      <div class="fila"><span class="et">Color <output id="o-color"></output></span><div class="muestras" id="m-panel" aria-label="Color de la cortina"></div></div>
+      <div class="fila" id="f-capa"><span class="et">Combínala</span><div class="capas" id="capas" role="radiogroup" aria-label="Segunda capa"></div></div>
+      <div class="fila" id="f-capac"><span class="et"><span id="n-capa"></span> <output id="o-capa"></output></span><div class="muestras" id="m-capa" aria-label="Color de la segunda capa"></div></div>
+    </div>
+    <div class="hoja" id="p-medidas" role="tabpanel" aria-labelledby="t-medidas" hidden>
     <div class="cuatro">
       <label>Ancho, cm<input id="ancho" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="ay-med" value="180"></label>
       <label>Alto, cm<input id="alto" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="ay-med" value="200"></label>
@@ -87,8 +99,11 @@
       <label>Espacio<select id="espacio"><option>Sala</option><option>Comedor</option><option>Habitación</option><option>Estudio</option><option>Cocina</option><option>Oficina o local</option><option>Otro</option></select></label>
       <div class="cuantas"><span class="et" id="et-n">Cuántas</span><span class="pasos" role="group" aria-labelledby="et-n"><button type="button" data-n="-1" aria-label="Una menos">−</button><output id="cant">1</output><button type="button" data-n="1" aria-label="Una más">+</button></span></div>
     </div>
-    <button class="btn" type="submit">Agregar a mi cotización</button>
     <details><summary>Cómo medir</summary><ol><li><b>Dentro del marco:</b> mide el ancho arriba, en el centro y abajo, y usa la medida más corta.</li><li><b>Por fuera del marco:</b> suma de 10 a 20 cm a cada lado para que no se cuele la luz.</li><li><b>El alto</b> va desde el riel hasta donde quieres que llegue. Si llega al piso, déjala a 1 cm.</li><li>Sin metro, pon una medida aproximada y manda una foto por WhatsApp.</li></ol></details>
+    </div>
+    <p class="ayuda solo-fija">Este equipo no puede mostrar la ventana en 3D. La foto es una combinación parecida; lo que escojas queda en tu cotización.</p>
+    <div class="doble"><label>Abrir<input type="range" id="r-abrir" min="0" max="100" value="60"></label><label><span>Hora <output id="o-hora"></output></span><input type="range" id="r-hora" min="0" max="100" value="30"></label></div>
+    <button class="btn" type="submit">Agregar a mi cotización</button>
   </form>
 </section>
 
@@ -122,11 +137,11 @@
 <div class="velo-c" id="velo-c" hidden></div>
 <aside class="carro" id="carro" role="dialog" aria-modal="true" aria-labelledby="t-carro" hidden>
   <header><h2 id="t-carro">Mi cotización</h2><button class="cerrar" id="cerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
-  <div class="cuerpo"><p id="vacio">Todavía no has agregado cortinas. <a href="#probador" data-cierra>Pon las medidas de tu ventana</a> y agrégala aquí.</p><ul id="items"></ul>
+  <div class="cuerpo"><p id="vacio">Todavía no has agregado cortinas. <a href="#probador" data-cierra>Diseña tu ventana</a> y agrégala aquí.</p><ul id="items"></ul>
     <label class="nota" hidden>Nota <small>(opcional)</small><textarea id="nota" rows="2" maxlength="300"></textarea></label><label class="nota" hidden>¿Dónde es?<select id="ciudad"><option>Buesaco</option><option>Bogotá</option><option>Otro municipio</option></select></label></div>
   <footer><p>El precio se confirma por WhatsApp.</p><a class="btn" id="enviar" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a><button class="vaciar" id="vaciar" type="button" hidden>Vaciar</button></footer>
 </aside>
 <p class="aviso" id="aviso" role="status"></p>
-<script type="module" src="script.js?v=2"></script>
+<script type="module" src="script.js?v=4"></script>
 </body>
 </html>

@@ -4,43 +4,49 @@
    No necesitas editar este archivo para cambiar textos, colores o datos:
    eso está en index.html y script.js.
    ===================================================================== */
-import * as T from './vendor/three.min.js';
+import * as T from './vendor/three.min.js?v=2';
 
 // Medidas de la habitación en metros
-const VEN = [-1.15, 1.15, .34, 2.28], ZV = -.13, ZC = .15, AN = 2.84, TOPE = 2.46;
+const ZV = -.13, ZC = .15, AN = 2.84, TOPE = 2.46;
+// Modelos de ventana. v: izquierda, derecha, abajo, arriba; nx y ny: divisiones; tra: altura del travesaño; arco: cuánto sube la curva; t: medio grosor
+export const MODELOS = {
+  tres: { v: [-1.15, 1.15, .34, 2.28], nx: 2, tra: 1.76, t: .025 }, dos: { v: [-1.15, 1.15, .34, 2.28], nx: 1, t: .034 }, cuadricula: { v: [-1.15, 1.15, .34, 2.28], nx: 3, ny: 3, t: .014 },
+  ventanal: { v: [-1.15, 1.15, .035, 2.36], nx: 1, t: .036 }, arco: { v: [-1.15, 1.15, .34, 2.37], arco: .66, nx: 2, tra: 1.71, t: .022 } };
 const lin = h => { const c = new T.Color(h); return new T.Vector3(c.r, c.g, c.b); };   // Color ya entrega valores lineales
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mez = (a, b, t) => a + (b - a) * t, sua = t => { t = lim(t); return t * t * (3 - 2 * t); };
 
 const U = {};
 const u = (n, v) => (U[n] = { value: v });
 u('uL', new T.Vector3(.4, .5, -.8)); u('uSol', new T.Vector3()); u('uCielo', new T.Vector3()); u('uAmb', new T.Vector3()); u('uReb', new T.Vector3()); u('uPat', new T.Vector3()); u('uBrillo', new T.Vector3());
-u('uLamp', new T.Vector3()); u('uLampP', new T.Vector3(2.34, 1.62, .5)); u('uTela', lin('#d8cbb3')); u('uPared', lin('#48616a')); u('uAb', new T.Vector4()); u('uCu', new T.Vector4());
-u('uTipo', 0); u('uP', 0); u('uOp', 1); u('uGap', 0); u('uYb', 0); u('uTilt', 0); u('uHalo', 0); u('uTi', 0); u('uViento', .4); u('uCam', new T.Vector3());
+u('uLamp', new T.Vector3()); u('uLampP', new T.Vector3(2.34, 1.62, .5)); u('uPared', lin('#48616a')); u('uAb', new T.Vector4()); u('uCu', new T.Vector4());
+u('uTipo', [0, 0]); u('uOp', [1, 0]); u('uGap', [0, 0]); u('uYb', [0, 0]); u('uCol', [new T.Vector3(), new T.Vector3()]); u('uTilt', 0); u('uFac', new T.Vector3(1, 1, 1)); u('uVen', new T.Vector4(...MODELOS.tres.v)); u('uDiv', new T.Vector4()); u('uArco', 0); u('uBal', 0); u('uHalo', 0); u('uTi', 0); u('uViento', .4); u('uCam', new T.Vector3());
 
 const COMUN = /* glsl */`
 precision highp float; precision highp int;
 #define ZV ${ZV.toFixed(3)}
 #define ZC ${ZC.toFixed(3)}
-uniform vec3 uL,uSol,uCielo,uAmb,uReb,uPat,uBrillo,uLamp,uLampP,uTela,uPared,uCam; uniform vec4 uAb,uCu; uniform int uTipo; uniform float uP,uOp,uGap,uYb,uTilt,uHalo,uTi,uViento;
-const vec4 VEN=vec4(${VEN.map(v => v.toFixed(3)).join(',')});
+uniform vec3 uL,uSol,uCielo,uAmb,uReb,uPat,uBrillo,uLamp,uLampP,uPared,uCam,uFac,uCol[2]; uniform vec4 uAb,uCu,uVen,uDiv; uniform int uTipo[2]; uniform float uOp[2],uGap[2],uYb[2],uTilt,uHalo,uTi,uViento,uArco,uBal;
 float sm(float x,float w){return smoothstep(-w,w,x);}
 float caja(float x,float a,float b,float w){return sm(x-a,w)-sm(x-b,w);}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ruido2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*ruido2(p);p=p*2.03+7.1;a*=.5;}return v;}
 float ventana(vec2 q,float w){
-  float h=caja(q.x,VEN.x,VEN.y,w)*caja(q.y,VEN.z,VEN.w,w);
-  h*=1.-caja(q.x,-.412,-.358,w)-caja(q.x,.358,.412,w); return h*(1.-caja(q.y,1.735,1.785,w)); }
-vec3 paso(vec2 q,float w){            // cuánta luz deja pasar la cortina en ese punto
-  float c=0.; vec3 t=vec3(0.);
-  if(uTipo==0){c=(1.-caja(q.x,-uGap,uGap,w))*caja(q.x,-1.5,1.5,w)*step(q.y,2.6);t=uTela*uTela*.05;}
-  else if(uTipo==1){c=(1.-caja(q.x,-uGap,uGap,w))*caja(q.x,-1.5,1.5,w);t=mix(vec3(1.),uTela,.5)*.42;}
-  else if(uTipo==2){c=sm(q.y-uYb,w)*caja(q.x,-1.34,1.34,w);t=uTela*uTela*.035;}
-  else if(uTipo==3){c=sm(q.y-uYb,w)*caja(q.x,-1.34,1.34,w);t=uTela*uTela*.05;}
-  else if(uTipo==4){c=caja(q.x,-1.46,uGap,w);t=uTela*uTela*.05;}
+  float h=caja(q.x,uVen.x,uVen.y,w)*caja(q.y,uVen.z,uVen.w,w);
+  if(uArco>0.&&q.y>uVen.w-uArco){vec2 e=vec2(q.x/(.5*(uVen.y-uVen.x)),(q.y-uVen.w+uArco)/uArco);h=min(h,sm((1.-length(e))*uArco,w));}
+  float t=uDiv.z,x=mod(q.x-uVen.x+.5*uDiv.x,uDiv.x)-.5*uDiv.x,y=mod(q.y-uVen.z+.5*uDiv.y,uDiv.y)-.5*uDiv.y;
+  return h*(1.-caja(x,-t,t,w))*(1.-caja(y,-t,t,w))*(1.-caja(q.y,uDiv.w-t,uDiv.w+t,w)); }
+vec3 capa(int i,vec2 q,float w){            // cuánta luz deja pasar una capa de cortina en ese punto
+  if(uOp[i]<.003)return vec3(1.); float c=0.; vec3 t=vec3(0.),k=uCol[i]; int n=uTipo[i];
+  if(n==0){c=(1.-caja(q.x,-uGap[i],uGap[i],w))*caja(q.x,-1.5,1.5,w)*step(q.y,2.6);t=k*k*.05;}
+  else if(n==1){c=(1.-caja(q.x,-uGap[i],uGap[i],w))*caja(q.x,-1.5,1.5,w);t=mix(vec3(1.),k,.5)*.42;}
+  else if(n==2){c=sm(q.y-uYb[i],w)*caja(q.x,-1.34,1.34,w);t=k*k*.035;}
+  else if(n==3){c=sm(q.y-uYb[i],w)*caja(q.x,-1.34,1.34,w);t=k*k*.05;}
+  else if(n==4){c=caja(q.x,-1.46,uGap[i],w);t=k*k*.05;}
   else {float pi=.0625,f=clamp(abs(sin(uTilt+atan(uL.y,-uL.z)))*.86+.10,0.,1.),y=fract(q.y/pi),e=clamp(w/pi,.02,1.);
-    float r=smoothstep(f+e,f-e,y)+smoothstep(1.-e,1.+e,y)*step(f,.99);c=mix(r,f,smoothstep(.25,.75,e))*sm(q.y-uYb,w)*caja(q.x,-1.34,1.34,w);}
-  return mix(vec3(1.),t,clamp(c,0.,1.)*uOp); }
+    float r=smoothstep(f+e,f-e,y)+smoothstep(1.-e,1.+e,y)*step(f,.99);c=mix(r,f,smoothstep(.25,.75,e))*sm(q.y-uYb[i],w)*caja(q.x,-1.34,1.34,w);}
+  return mix(vec3(1.),t,clamp(c,0.,1.)*uOp[i]); }
+vec3 paso(vec2 q,float w){return capa(0,q,w)*capa(1,q,w);}
 vec3 sol(vec3 P){
   float k=(ZV-P.z)/uL.z; if(k<0.)return vec3(0.); vec3 Q=P+uL*k; vec3 v=vec3(ventana(Q.xy,.007+.010*k));
   float c=(ZC-P.z)/uL.z; if(c>0.){vec3 R=P+uL*c;v*=paso(R.xy,.005+.010*c);} return v; }
@@ -50,7 +56,7 @@ float rectE(vec3 P,vec3 N,vec4 r,float z){       // luz que llega desde un rect�
   return max(0.,-(ed(a,b,N)+ed(b,c,N)+ed(c,d,N)+ed(d,a,N))/6.2832); }
 vec3 indirecta(vec3 P,vec3 N){
   vec3 E=uAmb*(.72+.28*N.y+.12*N.z);
-  E+=uCielo*rectE(P,N,uAb,ZV); E+=uBrillo*rectE(P,N,uCu,ZC);
+  E+=uCielo*uFac*rectE(P,N,uAb,ZV); E+=uBrillo*rectE(P,N,uCu,ZC);
   vec3 d=uPat-P;float r2=max(dot(d,d),1e-4);vec3 l=d/sqrt(r2);E+=uReb*max(dot(N,l)*.75+.25,0.)*max(-l.y,.06)/(r2+.55);
   vec3 m=uLampP-P;float s2=max(dot(m,m),1e-4);m/=sqrt(s2);E+=uLamp*max(dot(N,m)*.8+.2,0.)/(s2+.12);
   return E; }
@@ -66,11 +72,11 @@ const sh = (fr, extra = {}, o = {}) => new T.ShaderMaterial({ uniforms: { ...U, 
 
 /* ---------- Pared, piso y marcos ---------- */
 const FPARED = `void main(){vec3 N=normalize(vN);float r=fbm(vP.xy*vec2(3.,3.5));float g=fbm(vP.xy*vec2(34.,30.)+3.);
-  vec2 q=abs(vP.xy-vec2(0.,1.31))-vec2(1.15,.97);float d=length(max(q,0.));
+  vec2 q=abs(vP.xy-.5*vec2(uVen.x+uVen.y,uVen.z+uVen.w))-.5*vec2(uVen.y-uVen.x,uVen.w-uVen.z);float d=length(max(q,0.));
   vec3 E=indirecta(vP,normalize(N+vec3((r-.5)*.10,(g-.5)*.10,0.)))+uSol*sol(vP)*max(dot(N,uL),0.);
   E+=uCielo*uHalo*(exp(-d/.10)*.16+exp(-d/.42)*.05);
-  float ao=1.-.42*exp(-vP.y/.16);ao*=mix(1.,.42,smoothstep(2.7,6.2,vP.y));
-  gl_FragColor=vec4(uPared*(.93+.10*r+.04*g)*E*ao,1.);}`;
+  E=mix(E,vec3(dot(E,vec3(.2126,.7152,.0722))),uBal);float ao=1.-.42*exp(-vP.y/.16);ao*=mix(1.,.42,smoothstep(2.7,6.2,vP.y));
+  vec3 pa=uPared*(1.+1.83*uBal*exp(-uPared/.08));gl_FragColor=vec4(pa*(.93+.10*r+.04*g)*E*ao,1.);}`;
 const FPISO = `void main(){vec2 q=vP.xz;float an=.152;float i=floor(q.x/an);float des=hash(vec2(i,3.))*2.3;float j=floor((q.y+des)/2.1);float h=hash(vec2(i,j));
   vec2 v=vec2(q.x*26.+h*40.,(q.y+des)*1.5+h*17.);float ve=fbm(v+vec2(fbm(v*.6)*2.2,0.));float fi=ruido2(vec2(q.x*420.,q.y*7.+h*9.));
   vec3 c=mix(vec3(.235,.150,.088),vec3(.42,.285,.175),ve)*(.80+.36*h)*(.93+.12*fi);
@@ -79,7 +85,7 @@ const FPISO = `void main(){vec2 q=vP.xz;float an=.152;float i=floor(q.x/an);floa
   vec3 N=normalize(vec3((ve-.5)*.05+(h-.5)*.012,1.,(h-.5)*.01));vec3 V=normalize(uCam-vP);
   vec3 s=sol(vP);vec3 E=indirecta(vP,vec3(0.,1.,0.))+uSol*s*max(uL.y,0.);
   float ao=1.-.5*exp(-vP.z/.14);vec2 b=(vP.xz-vec2(1.86,.40))/vec2(.27,.25);ao*=1.-.62*exp(-dot(b,b)*1.1);vec2 l=(vP.xz-vec2(2.34,.5))/.2;ao*=1.-.5*exp(-dot(l,l));
-  vec3 R=reflect(-V,N);float F=.035+.55*pow(clamp(1.-dot(N,V),0.,1.),4.);vec3 sp=reflejo(vP,R,.13+.05*ve)*F*.62;
+  vec3 R=reflect(-V,N);float F=.035+.55*pow(clamp(1.-dot(N,V),0.,1.),4.);vec3 sp=reflejo(vP,R,.13+.05*ve)*F*.42;
   vec3 H=normalize(V+uL);sp+=uSol*s*pow(max(dot(N,H),0.),60.)*.10;
   gl_FragColor=vec4(c*E*ao+sp*(.45+.55*ao),1.);}`;
 const FSOLIDO = `uniform vec3 uC;uniform float uMet,uEm,uVe;void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(uCam-vP);vec3 c=uC;
@@ -90,7 +96,7 @@ const FSOLIDO = `uniform vec3 uC;uniform float uMet,uEm,uVe;void main(){vec3 N=n
 const solido = (c, o = {}) => sh(FSOLIDO, { uC: { value: typeof c === 'string' ? lin(c) : c }, uMet: { value: o.met || 0 }, uEm: { value: o.em || 0 }, uVe: { value: o.ve || 0 } }, { side: T.DoubleSide });
 
 /* ---------- Telas ---------- */
-const FTELA = `uniform float uAl,uHilo;varying float vPf;
+const FTELA = `uniform vec3 uTela;uniform int uCapa;uniform float uAl,uHilo;varying float vPf;
   void main(){vec3 G=normalize(vN);vec3 V=normalize(uCam-vP);if(dot(G,V)<0.)G=-G;
   vec2 h=vU*uHilo;float fw=max(fwidth(h.x),fwidth(h.y));float lod=1.-smoothstep(.22,.62,fw);
   float e1=.75+.5*ruido2(vec2(h.x*.9,h.y*.035)),e2=.75+.5*ruido2(vec2(h.x*.035,h.y*.9)+9.);
@@ -101,24 +107,24 @@ const FTELA = `uniform float uAl,uHilo;varying float vPf;
   vec3 E=indirecta(vP,N)*ao;
   vec3 S=vec3(vP.xy,ZC);float k=(ZV-S.z)/uL.z;vec3 Q=S+uL*k;float dob=mix(1.,.52,smoothstep(.115,.108,vP.y));dob*=mix(1.,.55,smoothstep(2.36,2.37,vP.y));
   float gz=max(abs(G.z),.16);vec3 tau=exp(-(1.12-uTela*.72)*1.15*(1.-uAl*.0)/gz)*uTras.x;
-  vec3 atras=uCielo*(rectE(vec3(S.xy,ZV+.19),vec3(0.,0.,-1.),VEN,ZV)*1.35+.02)+uSol*ventana(Q.xy,.045)*(.30+.70*pow(max(dot(-G,uL),0.),1.3))*max(-uL.z,0.)*.62;
+  vec3 atras=uCielo*(rectE(vec3(S.xy,ZV+.19),vec3(0.,0.,-1.),uVen,ZV)*1.35+.02)+uSol*ventana(Q.xy,.045)*(.30+.70*pow(max(dot(-G,uL),0.),1.3))*max(-uL.z,0.)*.62;if(uCapa==0)atras*=capa(1,S.xy,.07);
   vec3 col=c*E+c*atras*tau*dob*mix(.72,1.,hondo);
   float pu=smoothstep(.0035,.0015,abs(vP.y-.112))*step(.45,fract(vU.x*110.))*.35;col*=1.-pu;
   float f=pow(clamp(1.-dot(G,V),0.,1.),3.);col+=uTela*E*f*.16;
   float a=uAl<.5?1.-exp(-uTras.y/gz)*1.:1.;gl_FragColor=vec4(col,a*uPres);}`;
 const RUI = `float rui(float a,float b){return(sin(1.7*a+.9*b+.4)*.8+sin(2.9*a-1.7*b+2.1)*.6+sin(4.3*a+2.6*b+4.4)*.55+sin(5.6*a+1.2*b+1.3)*.5+sin(6.7*a-3.1*b+5.2)*.4)*.25;}`;
-const VONDA = COMUN + RUI + `uniform float uN,uAmp,uSem,uPp;attribute float lado;varying vec3 vP,vN;varying vec2 vU;varying float vPf;
+const VONDA = COMUN + RUI + `uniform float uN,uAmp,uSem,uPp,uZ;attribute float lado;varying vec3 vP,vN;varying vec2 vU;varying float vPf;
   const float W0=${(AN / 2 + .012).toFixed(4)};
   vec4 pto(float s,float t){float k=lado>0.?0.:1.;float w=mix(W0,${(AN * .125).toFixed(4)},uPp);
     float per=rui(s*9.+k*4.+uSem,t*1.1)*.42*(.25+t)+rui(s*3.+k*9.+uSem,t*.5)*.5*t;float ph=6.28318*uN*s+per+.6*k;float lam=w/uN;
     float a=min(.525*lam,.044+.030*uPp)*uAmp*(1.+.28*sin(s*uN*2.1+k*2.+uSem))*(.62+.38*min(1.,t*3.5));
     float x=s*w+.13*lam*sin(2.*ph)*min(1.,t*4.);x=x*(1.+.05*uPp*t)+.012*uPp*sin(t*3.1);
-    float br=uViento*t*t;x+=br*.018*sin(uTi*.55+t*1.8+k);float z=ZC+a*cos(ph)+.012*rui(s*2.+uSem,t*2.)*t+br*.030*sin(uTi*.72-s*4.+t*2.2+k*1.4);
+    float br=uViento*t*t;x+=br*.018*sin(uTi*.55+t*1.8+k);float z=ZC+uZ+a*cos(ph)+.012*rui(s*2.+uSem,t*2.)*t+br*.030*sin(uTi*.72-s*4.+t*2.2+k*1.4);
     return vec4(-lado*${(AN / 2).toFixed(3)}+lado*x,mix(${TOPE.toFixed(3)},.022,t),z,cos(ph));}
   void main(){float s=uv.x,t=uv.y;vec4 a=pto(s,t),b=pto(s+.0012,t),c=pto(s,t+.006);vec3 n=normalize(cross(c.xyz-a.xyz,b.xyz-a.xyz));vN=n.z<0.?-n:n;vP=a.xyz;vPf=a.w;vU=vec2(s*W0*2.1,t*2.44);gl_Position=projectionMatrix*viewMatrix*vec4(a.xyz,1.);}`;
 const VLISA = COMUN + `varying vec3 vP,vN;varying vec2 vU;varying float vPf;void main(){vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;vN=normalize(mat3(modelMatrix)*normal);vU=uv;vPf=.9;gl_Position=projectionMatrix*viewMatrix*p;}`;
 function matTela(o) {
-  const m = new T.ShaderMaterial({ uniforms: { ...U, uAl: { value: o.velo ? 0 : 1 }, uHilo: { value: o.hilo || 620 }, uTras: { value: new T.Vector2(o.tras ?? .5, o.dens ?? .5) }, uPres: { value: 1 }, uN: { value: o.n || 9 }, uAmp: { value: o.amp || 1 }, uSem: { value: o.sem || 0 }, uPp: { value: 0 } },
+  const m = new T.ShaderMaterial({ uniforms: { ...U, uAl: { value: o.velo ? 0 : 1 }, uHilo: { value: o.hilo || 620 }, uTras: { value: new T.Vector2(o.tras ?? .5, o.dens ?? .5) }, uPres: { value: 1 }, uN: { value: o.n || 9 }, uAmp: { value: o.amp || 1 }, uSem: { value: o.sem || 0 }, uPp: { value: 0 }, uZ: { value: 0 }, uCapa: { value: 0 }, uTela: { value: new T.Vector3() } },
     vertexShader: o.liso ? VLISA : VONDA, fragmentShader: COMUN + `uniform vec2 uTras;uniform float uPres;varying vec3 vP,vN;varying vec2 vU;` + FTELA, side: T.DoubleSide, transparent: true, depthWrite: !o.velo });
   return m;
 }
@@ -147,14 +153,18 @@ export function crearEscena(lienzo, op = {}) {
   const mp = sh(`uniform sampler2D uImg;uniform vec3 uPai;uniform float uNoc;void main(){vec3 c=texture2D(uImg,vU).rgb;c*=c*1.06;float n=fbm(vU*vec2(3.,10.)+vec2(uTi*.012,0.));c=mix(c,vec3(.80,.81,.78),smoothstep(.45,.85,n)*.26*smoothstep(.80,.40,vU.y)*(1.-uNoc));
     vec2 g=vU*vec2(95.,76.);vec2 i=floor(g);float h=hash(i);vec2 o=vec2(hash(i+3.),hash(i+7.))*.6+.2;float l=smoothstep(.16,.0,length(fract(g)-o))*step(.93,h)*smoothstep(.55,.42,vU.y)*step(.10,vU.y);gl_FragColor=vec4(c*uPai+uNoc*l*vec3(2.2,1.35,.6),1.);}`, { uImg: { value: null }, uPai: { value: v3(1, 1, 1) }, uNoc: { value: 0 } });
   const tex = new T.TextureLoader().load(op.paisaje || 'img/paisaje.webp', () => { sucio = true; op.lista && op.lista(); }); tex.colorSpace = ''; tex.generateMipmaps = true; tex.minFilter = T.LinearMipmapLinearFilter; tex.anisotropy = 4; mp.uniforms.uImg.value = tex; add(new T.PlaneGeometry(7.8, 6.24), mp, [.15, 1.17, -7]);
-  // pared con hueco, zócalo, techo, piso
-  const pa = sh(FPARED), q = (x0, x1, y0, y1) => add(new T.PlaneGeometry(x1 - x0, y1 - y0), pa, [(x0 + x1) / 2, (y0 + y1) / 2, 0]); q(-7, VEN[0], 0, 9); q(VEN[1], 7, 0, 9); q(VEN[0], VEN[1], 0, VEN[2]); q(VEN[0], VEN[1], VEN[3], 9);
-  const pi = add(new T.PlaneGeometry(16, 14), sh(FPISO), [0, 0, 7]); pi.rotation.x = -Math.PI / 2;
-  const bl = solido('#d9d6cc'), la = solido('#b08a52', { met: 1 }), ac = solido('#aab0b2', { met: 1 }), ma = solido('#7a5a40', { ve: .8 });
-  bloque(-7, 7, 0, .13, 0, .018, solido(v3().copy(lin('#5f7577')))); const z0 = -.17, z1 = -.08;
-  bloque(VEN[0] - .004, VEN[0] + .055, VEN[2], VEN[3], z0, z1, bl); bloque(VEN[1] - .055, VEN[1] + .004, VEN[2], VEN[3], z0, z1, bl); bloque(VEN[0], VEN[1], VEN[3] - .055, VEN[3] + .004, z0, z1, bl); bloque(VEN[0], VEN[1], VEN[2] - .004, VEN[2] + .06, z0, z1, bl);
-  for (const x of [-.385, .385]) bloque(x - .024, x + .024, VEN[2], VEN[3], z0 + .01, z1 - .012, bl); bloque(VEN[0], VEN[1], 1.738, 1.782, z0 + .012, z1 - .016, bl);
-  bloque(VEN[0], VEN[0] + .002, VEN[2], VEN[3], z1, 0, bl); bloque(VEN[1] - .002, VEN[1], VEN[2], VEN[3], z1, 0, bl); bloque(VEN[0], VEN[1], VEN[3] - .002, VEN[3], z1, 0, bl); bloque(VEN[0] - .07, VEN[1] + .07, VEN[2] - .03, VEN[2], z1, .045, bl);
+  // piso, pared con el hueco de cada modelo, marco, contramarco y alféizar
+  const pa = sh(FPARED), pi = add(new T.PlaneGeometry(16, 14), sh(FPISO), [0, 0, 7]); pi.rotation.x = -Math.PI / 2;
+  const bl = solido('#d9d6cc'), la = solido('#b08a52', { met: 1 }), ac = solido('#aab0b2', { met: 1 }), ma = solido('#7a5a40', { ve: .8 }), mar = solido('#d9d6cc'), zoc = solido('#5f7577'), MV = {};
+  const contorno = (P, m, d) => { const [a, b, c, e] = [m.v[0] + d, m.v[1] - d, m.v[2] + d, m.v[3] - d]; P.moveTo(a, c); P.lineTo(b, c); if (m.arco) { P.lineTo(b, m.v[3] - m.arco); P.absellipse(0, m.v[3] - m.arco, (b - a) / 2, m.arco - d, 0, Math.PI, false, 0); } else { P.lineTo(b, e); P.lineTo(a, e); } P.lineTo(a, c); return P; };
+  for (const n in MODELOS) {
+    const m = MODELOS[n], [x0, x1, y0, y1] = m.v, g = new T.Group(), aro = (d0, d1, za, zb) => { const f = contorno(new T.Shape(), m, d0); f.holes.push(contorno(new T.Path(), m, d1)); add(new T.ExtrudeGeometry(f, { depth: zb - za, bevelEnabled: false, curveSegments: 40 }), mar, [0, 0, za], g); }, alto = x => m.arco ? y1 - m.arco + m.arco * Math.sqrt(Math.max(0, 1 - (x / x1) ** 2)) : y1;
+    const w = new T.Shape(); w.moveTo(-7, 0); w.lineTo(7, 0); w.lineTo(7, 9); w.lineTo(-7, 9); w.lineTo(-7, 0); w.holes.push(contorno(new T.Path(), m, 0)); add(new T.ShapeGeometry(w, 40), pa, null, g);
+    aro(0, .055, -.17, -.08); aro(0, .002, -.08, 0); aro(-.062, .004, 0, .014);
+    for (let i = 1; i <= (m.nx || 0); i++) { const x = mez(x0, x1, i / (m.nx + 1)); bloque(x - m.t, x + m.t, y0, alto(x), -.16, -.092, mar, g); } for (let i = 1; i <= (m.ny || 0); i++) { const y = mez(y0, y1, i / (m.ny + 1)); bloque(x0, x1, y - m.t, y + m.t, -.155, -.096, mar, g); } if (m.tra) bloque(x0, x1, m.tra - m.t, m.tra + m.t, -.158, -.096, mar, g);
+    if (y0 > .15) { bloque(-7, 7, 0, .13, 0, .018, zoc, g); bloque(x0 - .10, x1 + .10, y0 - .034, y0, -.08, .05, mar, g); } else { bloque(-7, x0 - .06, 0, .13, 0, .018, zoc, g); bloque(x1 + .06, 7, 0, .13, 0, .018, zoc, g); }
+    g.visible = false; es.add(g); MV[n] = { g, m };
+  }
   // banco con florero y lámpara
   const bx = 1.86, bz = .40; add(new T.CylinderGeometry(.21, .205, .038, 56), ma, [bx, .47, bz]); for (const a of [.6, 2.17, 3.74, 5.31]) cil([bx + .13 * Math.cos(a), .45, bz + .13 * Math.sin(a)], [bx + .185 * Math.cos(a), 0, bz + .185 * Math.sin(a)], .013, ma, es, 14, .017);
   const pf = [[0, 0], [.05, 0], [.078, .018], [.098, .06], [.102, .105], [.088, .155], [.055, .2], [.034, .232], [.029, .262], [.037, .285], [.031, .284], [.022, .25]], cu = new T.CatmullRomCurve3(pf.map(p => v3(p[0], p[1], 0))), pr = cu.getPoints(60).map(p => new T.Vector2(Math.max(0, p.x), p.y)); add(new T.LatheGeometry(pr, 64), solido('#cfc9bd'), [bx + .01, .489, bz]);
@@ -197,24 +207,34 @@ export function crearEscena(lienzo, op = {}) {
   function medir(w, h, px) { W = w; H = h; esc = px; re.setPixelRatio(1); re.setSize(Math.max(2, Math.round(w * px)), Math.max(2, Math.round(h * px)), false); const a = lienzo.width, b = lienzo.height; R0.setSize(a, b); const s = (r, k) => r.setSize(Math.max(2, a / k | 0), Math.max(2, b / k | 0)); s(RV, 2); s(RV2, 2); s(B1, 4); s(B2, 4); s(B3, 12); s(B4, 12); polvo.material.uniforms.uPx.value = px * h / 900; sucio = true; }
 
   // Estado que controla la página
-  const E = { x: 0, y: 1.35, z: 6, gx: 0, gy: 0, fov: 30, sx: 0, sy: 0, hora: 0, tipo: 'tela', p: 0, op: 1, oscuro: 0, viento: .5, exp: 1, w: 1, h: 1 };
-  const tela = lin('#d8cbb3'), telaM = tela.clone(), pared = lin('#48616a'), paredM = pared.clone(), mad = lin('#8a6444'), madM = mad.clone();
+  const E = { x: 0, y: 1.35, z: 6, gx: 0, gy: 0, fov: 30, sx: 0, sy: 0, hora: 0, tipo: 'tela', p: 0, op: 1, oscuro: 0, viento: .5, exp: 1, ventana: 'tres', capa: null, capaOp: 0, claro: 0 };   // claro: luz pareja para que los colores se vean fieles   // capa: { tipo, p, delante }
+  const tela = lin('#d8cbb3'), telaM = tela.clone(), pared = lin('#48616a'), paredM = pared.clone(), mad = lin('#8a6444'), madM = mad.clone(), capaC = lin('#efece4'), capaM = capaC.clone(), marco = lin('#d9d6cc'), marcoM = marco.clone(), pared0 = pared.clone(), brilla = v => v.x * .2126 + v.y * .7152 + v.z * .0722; let veta = 0;
+  // Coloca una cortina y dice cuánta luz deja: hueco libre, parte abierta, brillo de la tela
+  function poner(c, i, dos, L, V) {
+    const ti = TIPOS.indexOf(c.tipo), p = lim(c.p), k = K[c.tipo], dz = dos ? (i ? -.045 : .06) : 0, w0 = V[1] - V[0], h0 = V[3] - V[2]; k.g.visible = c.op > .003; k.g.position.z = dz; let ab = [...V], cu = [-1.42, 1.42, .02, TOPE], tr = .12, area = 1;
+    k.g.traverse(o => { o.renderOrder = dos ? (i ? 2 : 5) : 3; }); k.telas.forEach(m => { const u = m.uniforms; u.uPres.value = c.op; u.uPp.value = p; u.uZ.value = dz; u.uCapa.value = i; u.uTela.value.copy(c.color); });
+    if (ti < 2) { const w = mez(AN / 2 + .012, AN * .125, p), g = Math.max(0, AN / 2 - w * (1 + .02 * p)); U.uGap.value[i] = g; ab[0] = -Math.min(g, V[1]); ab[1] = Math.min(g, V[1]); tr = ti ? .62 : .16; area = Math.min(1, g / V[1]); }
+    else if (ti === 2) { const yb = mez(.12, 2.22, p); U.uYb.value[i] = yb; k.pano.scale.y = TOPE - yb; k.peso.position.y = yb; const r = mez(.024, .042, p); k.tubo.scale.set(r, 1, r); const a = k.pano.geometry.attributes; for (let j = 0; j < a.uv.count; j++) a.uv.setXY(j, a.position.getX(j), a.position.getY(j) * (TOPE - yb) + yb); a.uv.needsUpdate = true; ab[3] = lim(yb, V[2], V[3]); tr = .07; area = (ab[3] - V[2]) / h0; cu = [-1.31, 1.31, yb, TOPE]; }
+    else if (ti === 3) { const yb = k.pon(p); U.uYb.value[i] = yb; ab[3] = lim(yb, V[2], V[3]); tr = .10; area = (ab[3] - V[2]) / h0; cu = [-1.31, 1.31, yb, TOPE]; }
+    else if (ti === 4) { let mx = -2; k.t.forEach((g, j) => { const x = mez(-1.45 + j * .578, -1.45 + j * .05, p); g.position.set(x, 0, ZC + .05 - j * .024); mx = Math.max(mx, x + .59); }); U.uGap.value[i] = mx; ab[0] = lim(mx, V[0], V[1]); tr = .09; area = (V[1] - ab[0]) / w0; cu = [-1.45, mx, .05, TOPE]; }
+    else { const gi = lim(p / .6), su = lim((p - .6) / .4), [zf, an] = k.pon(gi, su); U.uYb.value[i] = zf; U.uTilt.value = an; const pa = 1 - Math.min(1, Math.abs(Math.sin(an + Math.atan2(L.y, -L.z))) * .86 + .1); area = mez(pa, 1, su); tr = .05 + pa * .5; ab[3] = V[2] + h0 * Math.max(area, .02); cu = [-1.3, 1.3, zf, TOPE]; }
+    if (c.op < 1) { ab = ab.map((v, j) => mez(V[j], v, c.op)); area = mez(1, area, c.op); } U.uTipo.value[i] = ti; U.uOp.value[i] = c.op; U.uCol.value[i].copy(c.color); return { ti, ab, cu, tr: tr * c.op, area, color: c.color };
+  }
   function aplicar(t, dt) {
-    const a = 1 - Math.exp(-dt * 5); telaM.lerp(tela, a); paredM.lerp(pared, a); madM.lerp(mad, a); const per = E.tipo === 'persiana'; U.uTela.value.copy(per ? madM : telaM); K.persiana.mad.uniforms.uC.value.copy(madM); U.uPared.value.copy(paredM);
+    const a = 1 - Math.exp(-dt * 5); telaM.lerp(tela, a); paredM.lerp(pared, a); madM.lerp(mad, a); capaM.lerp(capaC, a); marcoM.lerp(marco, a); K.persiana.mad.uniforms.uC.value.copy(madM); U.uPared.value.copy(paredM); mar.uniforms.uC.value.copy(marcoM); mar.uniforms.uVe.value = mez(mar.uniforms.uVe.value, veta, a); zoc.uniforms.uC.value.copy(paredM).multiplyScalar(.80).addScalar(.055);
     const h = hora(E.hora), el = h.e * Math.PI / 180, L = v3(h.g, Math.tan(el) * Math.hypot(1, h.g), -1).normalize(); U.uL.value.copy(L); U.uSol.value.set(...h.s); U.uCielo.value.set(...h.c); mp.uniforms.uPai.value.set(...h.p); mp.uniforms.uNoc.value = sua((E.hora - .88) / .12); U.uTi.value = t; U.uViento.value = E.viento;
     const lu = h.l; U.uLamp.value.set(1.9 * lu, 1.12 * lu, .52 * lu); pan.uniforms.uEm.value = lu * 2.6; lam.forEach(q => q.visible = E.hora > .82);
-    // cortina activa
-    const p = lim(E.p), ti = TIPOS.indexOf(E.tipo); for (const n in K) K[n].g.visible = n === E.tipo && E.op > .003; U.uTipo.value = ti; U.uP.value = p; U.uOp.value = E.op; K[E.tipo].telas.forEach(m => { m.uniforms.uPres.value = E.op; m.uniforms.uPp.value = p; });
-    let ab = [...VEN], cuv = [-1.42, 1.42, .02, TOPE], tr = .12, area = 1; const k = K[E.tipo];
-    if (ti < 2) { const w = mez(AN / 2 + .012, AN * .125, p), g = Math.max(0, AN / 2 - w * (1 + .02 * p)); U.uGap.value = g; ab = [-Math.min(g, 1.15), Math.min(g, 1.15), VEN[2], VEN[3]]; tr = ti ? .62 : .16; area = Math.min(1, g / 1.15); }
-    else if (ti === 2) { const yb = mez(.12, 2.22, p); U.uYb.value = yb; k.pano.scale.y = TOPE - yb; k.peso.position.y = yb; const r = mez(.024, .042, p); k.tubo.scale.set(r, 1, r); const uvA = k.pano.geometry.attributes.uv; for (let i = 0; i < uvA.count; i++) uvA.setY(i, k.pano.geometry.attributes.position.getY(i) * (TOPE - yb) + yb); uvA.needsUpdate = true; for (let i = 0; i < uvA.count; i++) uvA.setX(i, k.pano.geometry.attributes.position.getX(i)); ab = [VEN[0], VEN[1], VEN[2], Math.max(VEN[2], Math.min(VEN[3], yb))]; tr = .07; area = (ab[3] - VEN[2]) / 1.94; cuv = [-1.31, 1.31, yb, TOPE]; }
-    else if (ti === 3) { const yb = k.pon(p); U.uYb.value = yb; ab = [VEN[0], VEN[1], VEN[2], Math.max(VEN[2], Math.min(VEN[3], yb))]; tr = .10; area = (ab[3] - VEN[2]) / 1.94; cuv = [-1.31, 1.31, yb, TOPE]; }
-    else if (ti === 4) { let mx = -2; k.t.forEach((g, i) => { const x0 = -1.45 + i * .578, x = mez(x0, -1.45 + i * .05, p); g.position.set(x, 0, ZC + .05 - i * .024); mx = Math.max(mx, x + .59); }); U.uGap.value = mx; ab = [lim(mx, VEN[0], VEN[1]), VEN[1], VEN[2], VEN[3]]; tr = .09; area = (VEN[1] - ab[0]) / 2.3; cuv = [-1.45, mx, .05, TOPE]; }
-    else { const gi = lim(p / .6), su = lim((p - .6) / .4), [zf, an] = k.pon(gi, su); U.uYb.value = zf; U.uTilt.value = an; const pa = 1 - Math.min(1, Math.abs(Math.sin(an + Math.atan2(L.y, -L.z))) * .86 + .1); ab = [...VEN]; area = mez(pa, 1, su); tr = .05 + pa * .5; ab[3] = VEN[2] + 1.94 * Math.max(area, .02); cuv = [-1.3, 1.3, zf, TOPE]; }
-    const op_ = E.op; area = mez(1, area, op_); if (op_ < 1) ab = ab.map((v, i) => mez(VEN[i], v, op_)); U.uAb.value.set(...ab); U.uCu.value.set(...cuv);
-    const te = U.uTela.value, solE = Math.max(-L.z, 0), bri = (i, s, c) => (c * .42 + s * solE * .16) * [te.x, te.y, te.z][i] * tr * op_; U.uBrillo.value.set(bri(0, h.s[0], h.c[0]), bri(1, h.s[1], h.c[1]), bri(2, h.s[2], h.c[2])); U.uHalo.value = mez(.35, 1, 1 - area) * op_ * (ti === 0 || ti === 1 || ti === 3 ? 1 : .8);
-    // mancha de sol en el piso y luz que rebota en la habitación
-    const cx = (ab[0] + ab[1]) / 2, cy = (ab[2] + ab[3]) / 2, kk = cy / L.y, fl = area * 4.4 * solE * lim(1 - (kk - 4) / 6, .25, 1); U.uPat.value.set(cx - L.x * kk, 0, ZV - L.z * kk); const rb = (i, a) => (h.s[i] * fl * a + h.c[i] * area * .55 * a) * .34; U.uReb.value.set(rb(0, .40), rb(1, .29), rb(2, .20)); const am = i => h.a[i] + (h.s[i] * fl * .0060 + h.c[i] * area * .020) * [1.05, 1, .95][i] + [.05, .028, .012][i] * lu; U.uAmb.value.set(am(0), am(1), am(2));
+    // ventana elegida
+    const mo = MV[E.ventana].m, V = mo.v; for (const n in MV) MV[n].g.visible = n === E.ventana; U.uVen.value.set(...V); U.uArco.value = mo.arco || 0; U.uDiv.value.set(mo.nx ? (V[1] - V[0]) / (mo.nx + 1) : 99, mo.ny ? (V[3] - V[2]) / (mo.ny + 1) : 99, mo.t, mo.tra || -9);
+    // cortinas: la principal y, si la hay, una segunda capa delante o detrás
+    const pr = { tipo: E.tipo, p: E.p, op: E.op, color: E.tipo === 'persiana' ? madM : telaM }, seg = E.capa && E.capaOp > .003 ? { tipo: E.capa.tipo, p: E.capa.p, op: E.capaOp, color: capaM } : null, lista = seg ? (E.capa.delante ? [seg, pr] : [pr, seg]) : [pr];
+    for (const n in K) K[n].g.visible = false; const R = lista.map((c, i) => poner(c, i, !!seg, L, V)); if (!seg) U.uOp.value[1] = 0;
+    const A = R[0], B = R[1], f = [1, 1, 1]; let ab = A.ab, area = A.area, pas = 1;
+    if (B) { const cb = [B.color.x, B.color.y, B.color.z]; pas = B.area + (1 - B.area) * B.tr; if (B.ti === 1) { for (let i = 0; i < 3; i++) f[i] = B.area + (1 - B.area) * mez(1, cb[i], .5) * B.tr; area *= pas; } else { ab = [Math.max(ab[0], B.ab[0]), Math.min(ab[1], B.ab[1]), Math.max(ab[2], B.ab[2]), Math.min(ab[3], B.ab[3])]; if (ab[1] < ab[0]) ab[1] = ab[0]; if (ab[3] < ab[2]) ab[3] = ab[2]; area *= B.area; } }
+    U.uFac.value.set(...f); U.uAb.value.set(...ab); U.uCu.value.set(...A.cu); const te = A.color, solE = Math.max(-L.z, 0), bri = (i, s, c) => (c * .42 + s * solE * .16) * [te.x, te.y, te.z][i] * A.tr * pas; U.uBrillo.value.set(bri(0, h.s[0], h.c[0]), bri(1, h.s[1], h.c[1]), bri(2, h.s[2], h.c[2])); U.uHalo.value = mez(.35, 1, 1 - area) * E.op * (A.ti === 0 || A.ti === 1 || A.ti === 3 ? 1 : .8) * mez(.4, 1, pas);
+    // mancha de sol en el piso y luz que rebota; una pared clara devuelve más luz al cuarto
+    const cx = (ab[0] + ab[1]) / 2, cy = (ab[2] + ab[3]) / 2, kk = cy / L.y, fl = area * 4.4 * solE * lim(1 - (kk - 4) / 6, .25, 1); U.uPat.value.set(cx - L.x * kk, 0, ZV - L.z * kk); const rb = (i, a) => (h.s[i] * fl * a + h.c[i] * area * .55 * a) * .34; U.uReb.value.set(rb(0, .40), rb(1, .29), rb(2, .20));
+    const lp = brilla(paredM), l0 = brilla(pared0), pc = [paredM.x / lp / (pared0.x / l0), paredM.y / lp / (pared0.y / l0), paredM.z / lp / (pared0.z / l0)], am = i => (h.a[i] + (h.s[i] * fl * .0060 + h.c[i] * area * .020) * [1.05, 1, .95][i] + [.05, .028, .012][i] * lu) * Math.max(.75, 1 + 1.25 * (lp - l0)) * Math.pow(pc[i], .15); const cl = E.claro * brilla(U.uCielo.value) * .22 * mez(.62, 1, area); U.uBal.value = E.claro * .85; U.uAmb.value.set(am(0) + cl, am(1) + cl, am(2) + cl);
     // cámara con desplazamiento de lente, como en foto de arquitectura
     cam.fov = E.fov; cam.aspect = W / H; cam.position.set(E.x, E.y, E.z); cam.rotation.set(E.gx, E.gy, 0, 'YXZ'); cam.updateProjectionMatrix(); cam.projectionMatrix.elements[8] = -E.sx; cam.projectionMatrix.elements[9] = -E.sy; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld(); U.uCam.value.copy(cam.position);
     mV.uniforms.uInv.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse); mF.uniforms.uOsc.value = E.oscuro; mF.uniforms.uExp.value = E.exp;
@@ -228,9 +248,9 @@ export function crearEscena(lienzo, op = {}) {
   async function preparar() {
     const gs = Object.values(K).map(k => k.g), vi = gs.map(g => g.visible); gs.forEach(g => g.visible = true); const listo = re.compileAsync(es, cam); gs.forEach((g, i) => g.visible = vi[i]); await listo;
     const mini = rt({ depthBuffer: true, samples: 4 }); mini.setSize(64, 40);
-    for (const t of TIPOS) { await new Promise(r => requestAnimationFrame(r)); const a = { tipo: E.tipo, p: E.p, op: E.op }; Object.assign(E, { tipo: t, p: .4, op: 1 }); aplicar(0, 0); re.setRenderTarget(mini); re.render(es, cam); Object.assign(E, a); }
+    for (const t of TIPOS) { await new Promise(r => requestAnimationFrame(r)); const a = { tipo: E.tipo, p: E.p, op: E.op, capa: E.capa }; Object.assign(E, { tipo: t, p: .4, op: 1, capa: null }); aplicar(0, 0); re.setRenderTarget(mini); re.render(es, cam); Object.assign(E, a); }
     mini.dispose();
   }
   const pv = v3(); const enPantalla = (x, y, z) => { pv.set(x, y, z).project(cam); return [(pv.x * .5 + .5) * W, (.5 - pv.y * .5) * H]; };
-  return { E, medir, dibujar, preparar, enPantalla, renderer: re, telaA: (c, ya) => { tela.copy(lin(c)); if (ya) telaM.copy(tela); }, maderaA: (c, ya) => { mad.copy(lin(c)); if (ya) madM.copy(mad); }, paredA: (c, ya) => { pared.copy(lin(c)); if (ya) paredM.copy(pared); }, volumen: v => mF.uniforms.uVol.value = v };
+  return { E, medir, dibujar, preparar, enPantalla, renderer: re, telaA: (c, ya) => { tela.copy(lin(c)); if (ya) telaM.copy(tela); }, maderaA: (c, ya) => { mad.copy(lin(c)); if (ya) madM.copy(mad); }, capaA: (c, ya) => { capaC.copy(lin(c)); if (ya) capaM.copy(capaC); }, marcoA: (c, madera, ya) => { marco.copy(lin(c)); veta = madera ? .85 : 0; if (ya) { marcoM.copy(marco); mar.uniforms.uVe.value = veta; } }, paredA: (c, ya) => { pared.copy(lin(c)); if (ya) paredM.copy(pared); }, volumen: v => mF.uniforms.uVol.value = v };
 }
